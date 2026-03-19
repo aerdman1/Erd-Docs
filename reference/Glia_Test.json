@@ -1,0 +1,64 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "GLIA Test API",
+    "version": "1.0.0",
+    "description": "Initial test spec for validating OpenAPI JSON upload behavior."
+  },
+  "servers": [
+    {
+      "url": "https://api.example.com"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Test",
+      "description": "Test operations"
+    }
+  ],
+  "paths": {
+    "/test": {
+      "get": {
+        "tags": [
+          "Test"
+        ],
+        "summary": "Get test data",
+        "description": "Returns test data.",
+        "operationId": "getTestData",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TestResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "message"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "test_123"
+          },
+          "message": {
+            "type": "string",
+            "example": "Hello from GLIA test API"
+          }
+        }
+      }
+    }
+  }
+}
