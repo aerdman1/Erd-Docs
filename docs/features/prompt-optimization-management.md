@@ -1,91 +1,13 @@
 ---
-title: Greenflash Docs
+title: Prompt Optimization & Management
 hidden: false
 deprecated: false
 ---
 
-# Greenflash Docs
-
-[Skip to main content](https://docs.greenflash.ai/features/prompt-optimization#content-area)
-
-[Greenflash home page![Image 1: light logo](https://mintcdn.com/greenflash/dolPuTTMnm2vInVv/public/greenflash_logo.png?fit=max&auto=format&n=dolPuTTMnm2vInVv&q=85&s=5b0635308575d5082ba3214adf289bfa)![Image 2: dark logo](https://mintcdn.com/greenflash/dolPuTTMnm2vInVv/public/greenflash_logo_dark_mode.png?fit=max&auto=format&n=dolPuTTMnm2vInVv&q=85&s=c2f8c735e19145c5f28c6d2e8e7fc15e)](https://docs.greenflash.ai/)
-
-Search...
-
-⌘K
-
-##### Getting Started
-
-*   [Quickstart](https://docs.greenflash.ai/intro/quickstart)
-*   [AI Product Analysis](https://docs.greenflash.ai/intro/ai-product-analysis)
-*   [AI Product Optimization](https://docs.greenflash.ai/intro/ai-product-optimization)
-*   [Greenflash Agent](https://docs.greenflash.ai/intro/greenflash-agent)
-
-##### Features
-
-*   [Prompt Optimization & Management](https://docs.greenflash.ai/features/prompt-optimization)
-*   [Model Optimization & Comparison](https://docs.greenflash.ai/features/model-optimization)
-*   [Product Quality Index (PQI)](https://docs.greenflash.ai/features/product-quality-weights)
-
-##### Data & Integrations
-
-*   [Data Curation](https://docs.greenflash.ai/intro/data-curation)
-*   [Events](https://docs.greenflash.ai/features/events)
-*   [Sampling Growth+](https://docs.greenflash.ai/features/sampling)
-*   [Slack App](https://docs.greenflash.ai/features/slack)
-*   [Webhooks Growth+](https://docs.greenflash.ai/intro/webhooks)
-*   [Workflow Integrations](https://docs.greenflash.ai/intro/workflow-integrations)
-
-##### Analyses
-
-*   [Custom Analyses](https://docs.greenflash.ai/features/custom-analyses)
-
-##### Developers
-
-*   [Public API](https://docs.greenflash.ai/features/public-api)
-*   [Agent Skill New!](https://docs.greenflash.ai/features/agent-skill)
-
-*   [Status](https://greenflash.instatus.com/)
-*   [GitHub](https://github.com/greenflash-ai)
-*   [Support](mailto:support@greenflash.ai)
-*    
-
-[Greenflash home page![Image 3: light logo](https://mintcdn.com/greenflash/dolPuTTMnm2vInVv/public/greenflash_logo.png?fit=max&auto=format&n=dolPuTTMnm2vInVv&q=85&s=5b0635308575d5082ba3214adf289bfa)![Image 4: dark logo](https://mintcdn.com/greenflash/dolPuTTMnm2vInVv/public/greenflash_logo_dark_mode.png?fit=max&auto=format&n=dolPuTTMnm2vInVv&q=85&s=c2f8c735e19145c5f28c6d2e8e7fc15e)](https://docs.greenflash.ai/)
-
-Search...
-
-⌘K
-
-*   [Status](https://greenflash.instatus.com/)
-*   [GitHub](https://github.com/greenflash-ai)
-*   [Support](mailto:support@greenflash.ai)
-
-Search...
-
-Navigation
-
-Features
-
-Prompt Optimization & Management
-
-[Guides](https://docs.greenflash.ai/intro/quickstart)[API Reference](https://docs.greenflash.ai/api-reference/interactions/capture-interactions-and-messages)[SDKs](https://docs.greenflash.ai/sdks/typescript)[Agent Prompts](https://docs.greenflash.ai/prompts/sdk-integration-python)[Changelog](https://docs.greenflash.ai/changelog)
-
-[Guides](https://docs.greenflash.ai/intro/quickstart)[API Reference](https://docs.greenflash.ai/api-reference/interactions/capture-interactions-and-messages)[SDKs](https://docs.greenflash.ai/sdks/typescript)[Agent Prompts](https://docs.greenflash.ai/prompts/sdk-integration-python)[Changelog](https://docs.greenflash.ai/changelog)
-
-[Features](https://docs.greenflash.ai/features/prompt-optimization)
-
-# Prompt Optimization & Management
-
-Complete guide to recording, analyzing, managing, and optimizing prompts with Greenflash
-
 Greenflash provides a comprehensive platform for managing and optimizing AI prompts based on real user interactions. This guide covers everything from basic prompt structure to advanced optimization strategies.
-## [​](https://docs.greenflash.ai/features/prompt-optimization#understanding-prompts-in-greenflash)
+## Understanding Prompts in Greenflash
 
-Understanding Prompts in Greenflash
-
-### [​](https://docs.greenflash.ai/features/prompt-optimization#simple-string-format-quick-start)
-
-Simple String Format (Quick Start)
+### Simple String Format (Quick Start)
 
 The easiest way to get started with Greenflash is to submit your system prompt as a simple string:
 
@@ -110,9 +32,7 @@ This simple format:
 *   ❌ Can’t use component-level optimization
 
 **Perfect for:** Teams wanting to start analyzing and optimizing prompts immediately without any structural changes.
-### [​](https://docs.greenflash.ai/features/prompt-optimization#advanced-prompt-components)
-
-Advanced: Prompt Components
+### Advanced: Prompt Components
 
 For more control and features, prompts in Greenflash can be built from **components** - modular pieces that can be combined, versioned, and optimized independently:
 
@@ -148,9 +68,7 @@ const systemPrompt = {
 *   `agent` - Agent tool outputs and observations
 *   `other` - Custom or miscellaneous component types
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#templates-and-variables)
-
-Templates and Variables
+### Templates and Variables
 
 Greenflash supports variable interpolation using Handlebars-style syntax (`{{variableName}}`), allowing you to create reusable templates:
 
@@ -181,9 +99,7 @@ await greenflash.messages.log({
 });
 ```
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#dynamic-content-slots)
-
-Dynamic Content Slots
+### Dynamic Content Slots
 
 The `isDynamic` flag indicates components with content that varies per conversation (like RAG results):
 
@@ -207,13 +123,9 @@ const components = [
 *   `isDynamic: true` - Dynamic content slots (RAG, agent outputs)
 
 Both types can contain variables that will be interpolated!
-## [​](https://docs.greenflash.ai/features/prompt-optimization#recording-prompts-via-api)
+## Recording Prompts via API
 
-Recording Prompts via API
-
-### [​](https://docs.greenflash.ai/features/prompt-optimization#simple-string-format)
-
-Simple String Format
+### Simple String Format
 
 The quickest way to start - just pass your prompt as a string:
 
@@ -230,9 +142,7 @@ await greenflash.messages.log({
 ```
 
 Greenflash automatically converts this to a component internally and tracks all the same metrics. When you’re ready for more features, you can switch to the component format.
-### [​](https://docs.greenflash.ai/features/prompt-optimization#component-based-prompt-logging)
-
-Component-Based Prompt Logging
+### Component-Based Prompt Logging
 
 For more control, structure your prompts using components:
 
@@ -256,9 +166,7 @@ await greenflash.messages.log({
 });
 ```
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#using-external-ids)
-
-Using External IDs
+### Using External IDs
 
 Track prompts across different environments with external IDs:
 
@@ -280,9 +188,7 @@ await greenflash.messages.log({
 });
 ```
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#component-level-management)
-
-Component-Level Management
+### Component-Level Management
 
 Mix and match components to create flexible prompt architectures:
 
@@ -328,15 +234,11 @@ const salesBotPrompt = {
 };
 ```
 
-## [​](https://docs.greenflash.ai/features/prompt-optimization#managing-prompts-via-api)
-
-Managing Prompts via API
+## Managing Prompts via API
 
 The management API endpoints require component format. Simple string prompts are automatically converted to components when logged, but explicit prompt creation/updates need the structured format.
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#create-a-prompt)
-
-Create a Prompt
+### Create a Prompt
 
 Create and version prompts explicitly:
 
@@ -368,9 +270,7 @@ const response = await fetch('https://api.greenflash.ai/api/v1/prompts', {
 });
 ```
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#update-a-prompt)
-
-Update a Prompt
+### Update a Prompt
 
 Update existing prompts while maintaining version history:
 
@@ -400,9 +300,7 @@ const response = await fetch(`https://api.greenflash.ai/api/v1/prompts/${promptI
 });
 ```
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#retrieve-a-prompt)
-
-Retrieve a Prompt
+### Retrieve a Prompt
 
 Fetch prompts with optional variable interpolation:
 
@@ -431,9 +329,7 @@ const interpolated = await fetch(
 );
 ```
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#list-prompts)
-
-List Prompts
+### List Prompts
 
 Browse and filter your prompt library:
 
@@ -468,9 +364,7 @@ const data = await response.json();
 // }
 ```
 
-## [​](https://docs.greenflash.ai/features/prompt-optimization#template-matching-and-deduplication)
-
-Template Matching and Deduplication
+## Template Matching and Deduplication
 
 Greenflash automatically deduplicates prompts based on their template content, not the hydrated values. When you use `variables`, the template (with `{{placeholders}}`) is what gets hashed and versioned — different variable values reuse the same template.
 
@@ -509,23 +403,17 @@ This ensures:
 *   Efficient storage
 *   Better optimization insights
 
-## [​](https://docs.greenflash.ai/features/prompt-optimization#ui-features)
-
-UI Features
+## UI Features
 
 The Greenflash dashboard provides powerful prompt management capabilities:
-### [​](https://docs.greenflash.ai/features/prompt-optimization#prompt-library)
-
-Prompt Library
+### Prompt Library
 
 *   Browse all prompts across products
 *   Filter by type, usage, performance
 *   View version history
 *   Compare prompt versions side-by-side
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#performance-analytics)
-
-Performance Analytics
+### Performance Analytics
 
 *   **Usage metrics** - How often each prompt is used
 *   **Quality scores** - Average CQI per prompt version
@@ -533,31 +421,23 @@ Performance Analytics
 *   **Error rates** - Hallucination and failure patterns
 *   **Latency impact** - Response time by prompt complexity
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#optimization-suggestions)
-
-Optimization Suggestions
+### Optimization Suggestions
 
 *   AI-generated improvements based on conversation analysis
 *   A/B testing recommendations
 *   Side-by-side comparisons with expected impact
 *   Evidence from actual conversations
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#collaboration-tools)
-
-Collaboration Tools
+### Collaboration Tools
 
 *   Name and organize prompts
 *   Add descriptions and documentation
 *   Tag prompts for easy discovery
 *   Share prompts across teams
 
-## [​](https://docs.greenflash.ai/features/prompt-optimization#active-optimization)
+## Active Optimization
 
-Active Optimization
-
-### [​](https://docs.greenflash.ai/features/prompt-optimization#how-greenflash-improves-prompts)
-
-How Greenflash Improves Prompts
+### How Greenflash Improves Prompts
 
 Greenflash continuously analyzes conversations to identify optimization opportunities:
 1.   **Pattern Recognition**
@@ -575,9 +455,7 @@ Greenflash continuously analyzes conversations to identify optimization opportun
     *   Identifies effective prompt patterns
     *   Suggests proven improvements
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#optimization-examples)
-
-Optimization Examples
+### Optimization Examples
 
 **Before optimization:**
 
@@ -604,9 +482,7 @@ Optimization Examples
 // - 67% of users preferred shorter initial responses
 ```
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#implementing-suggestions)
-
-Implementing Suggestions
+### Implementing Suggestions
 
 Review and apply optimizations through the UI or API:
 
@@ -640,57 +516,41 @@ console.log(data.suggestions[0]);
 // }
 ```
 
-## [​](https://docs.greenflash.ai/features/prompt-optimization#best-practices)
+## Best Practices
 
-Best Practices
-
-### [​](https://docs.greenflash.ai/features/prompt-optimization#1-use-components-strategically)
-
-1. Use Components Strategically
+### 1. Use Components Strategically
 
 *   Separate concerns into different components
 *   Share common components across prompts
 *   Version components independently
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#2-leverage-variables)
-
-2. Leverage Variables
+### 2. Leverage Variables
 
 *   Use variables for customer-specific information
 *   Keep templates generic and reusable
 *   Document required variables clearly
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#3-track-everything)
-
-3. Track Everything
+### 3. Track Everything
 
 *   Include prompts with every conversation
 *   Use consistent external IDs
 *   Monitor performance metrics
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#4-iterate-based-on-data)
-
-4. Iterate Based on Data
+### 4. Iterate Based on Data
 
 *   Review optimization suggestions weekly
 *   Test improvements with small user segments
 *   Measure impact before full rollout
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#5-organize-for-scale)
-
-5. Organize for Scale
+### 5. Organize for Scale
 
 *   Use clear naming conventions
 *   Document prompt purposes
 *   Maintain a prompt changelog
 
-## [​](https://docs.greenflash.ai/features/prompt-optimization#advanced-features)
+## Advanced Features
 
-Advanced Features
-
-### [​](https://docs.greenflash.ai/features/prompt-optimization#conditional-components)
-
-Conditional Components
+### Conditional Components
 
 Use metadata to conditionally include components:
 
@@ -714,9 +574,7 @@ const components = [
 ].filter(Boolean);
 ```
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#prompt-chains)
-
-Prompt Chains
+### Prompt Chains
 
 Track multi-turn prompt strategies:
 
@@ -744,22 +602,16 @@ const responsePrompt = {
 };
 ```
 
-## [​](https://docs.greenflash.ai/features/prompt-optimization#getting-started-checklist)
+## Getting Started Checklist
 
-Getting Started Checklist
-
-### [​](https://docs.greenflash.ai/features/prompt-optimization#quick-start-simple-string)
-
-Quick Start (Simple String)
+### Quick Start (Simple String)
 
 1.   **Log with string prompts** - Pass your prompt as a simple string
 2.   **Monitor metrics** - Review performance in the dashboard
 3.   **Review suggestions** - Apply AI-generated improvements
 4.   **Graduate to components** - Add structure when you need more features
 
-### [​](https://docs.greenflash.ai/features/prompt-optimization#full-implementation-components)
-
-Full Implementation (Components)
+### Full Implementation (Components)
 
 1.   **Set up component logging** - Structure prompts into logical components
 2.   **Add variables** - Use templates for customer-specific content
@@ -769,9 +621,7 @@ Full Implementation (Components)
 6.   **Review suggestions** - Apply component-level optimizations
 7.   **Iterate and improve** - Continuously optimize based on data
 
-## [​](https://docs.greenflash.ai/features/prompt-optimization#api-reference)
-
-API Reference
+## API Reference
 
 Full API documentation for prompt management:
 *   [Create Prompt](https://docs.greenflash.ai/api-reference/prompts/create-prompt)
@@ -780,70 +630,10 @@ Full API documentation for prompt management:
 *   [List Prompts](https://docs.greenflash.ai/api-reference/prompts/list-prompts)
 *   [Get Optimization Suggestions](https://docs.greenflash.ai/api-reference/prompts/get-prompt-optimization-suggestions)
 
-## [​](https://docs.greenflash.ai/features/prompt-optimization#next)
+## Next
 
-Next
+## [AI Product Analysis Understand conversation metrics and performance insights.](https://docs.greenflash.ai/intro/ai-product-analysis)
 
-## AI Product Analysis
+## [Webhooks Set up real-time alerts for prompt performance changes.](https://docs.greenflash.ai/intro/webhooks)
 
-Understand conversation metrics and performance insights.
-
-## Webhooks
-
-Set up real-time alerts for prompt performance changes.
-
-## SDK Integration
-
-Language-specific examples for implementing prompt optimization.
-
-Was this page helpful?
-
-Yes No
-
-[Previous](https://docs.greenflash.ai/intro/greenflash-agent)[Model Optimization & Comparison Track, analyze, and compare AI model performance across your products Next](https://docs.greenflash.ai/features/model-optimization)
-
-⌘I
-
-[Powered by This documentation is built and hosted on Mintlify, a developer documentation platform](https://www.mintlify.com/?utm_campaign=poweredBy&utm_medium=referral&utm_source=greenflash)
-
-On this page
-
-*   [Understanding Prompts in Greenflash](https://docs.greenflash.ai/features/prompt-optimization#understanding-prompts-in-greenflash)
-*   [Simple String Format (Quick Start)](https://docs.greenflash.ai/features/prompt-optimization#simple-string-format-quick-start)
-*   [Advanced: Prompt Components](https://docs.greenflash.ai/features/prompt-optimization#advanced-prompt-components)
-*   [Templates and Variables](https://docs.greenflash.ai/features/prompt-optimization#templates-and-variables)
-*   [Dynamic Content Slots](https://docs.greenflash.ai/features/prompt-optimization#dynamic-content-slots)
-*   [Recording Prompts via API](https://docs.greenflash.ai/features/prompt-optimization#recording-prompts-via-api)
-*   [Simple String Format](https://docs.greenflash.ai/features/prompt-optimization#simple-string-format)
-*   [Component-Based Prompt Logging](https://docs.greenflash.ai/features/prompt-optimization#component-based-prompt-logging)
-*   [Using External IDs](https://docs.greenflash.ai/features/prompt-optimization#using-external-ids)
-*   [Component-Level Management](https://docs.greenflash.ai/features/prompt-optimization#component-level-management)
-*   [Managing Prompts via API](https://docs.greenflash.ai/features/prompt-optimization#managing-prompts-via-api)
-*   [Create a Prompt](https://docs.greenflash.ai/features/prompt-optimization#create-a-prompt)
-*   [Update a Prompt](https://docs.greenflash.ai/features/prompt-optimization#update-a-prompt)
-*   [Retrieve a Prompt](https://docs.greenflash.ai/features/prompt-optimization#retrieve-a-prompt)
-*   [List Prompts](https://docs.greenflash.ai/features/prompt-optimization#list-prompts)
-*   [Template Matching and Deduplication](https://docs.greenflash.ai/features/prompt-optimization#template-matching-and-deduplication)
-*   [UI Features](https://docs.greenflash.ai/features/prompt-optimization#ui-features)
-*   [Prompt Library](https://docs.greenflash.ai/features/prompt-optimization#prompt-library)
-*   [Performance Analytics](https://docs.greenflash.ai/features/prompt-optimization#performance-analytics)
-*   [Optimization Suggestions](https://docs.greenflash.ai/features/prompt-optimization#optimization-suggestions)
-*   [Collaboration Tools](https://docs.greenflash.ai/features/prompt-optimization#collaboration-tools)
-*   [Active Optimization](https://docs.greenflash.ai/features/prompt-optimization#active-optimization)
-*   [How Greenflash Improves Prompts](https://docs.greenflash.ai/features/prompt-optimization#how-greenflash-improves-prompts)
-*   [Optimization Examples](https://docs.greenflash.ai/features/prompt-optimization#optimization-examples)
-*   [Implementing Suggestions](https://docs.greenflash.ai/features/prompt-optimization#implementing-suggestions)
-*   [Best Practices](https://docs.greenflash.ai/features/prompt-optimization#best-practices)
-*   [1. Use Components Strategically](https://docs.greenflash.ai/features/prompt-optimization#1-use-components-strategically)
-*   [2. Leverage Variables](https://docs.greenflash.ai/features/prompt-optimization#2-leverage-variables)
-*   [3. Track Everything](https://docs.greenflash.ai/features/prompt-optimization#3-track-everything)
-*   [4. Iterate Based on Data](https://docs.greenflash.ai/features/prompt-optimization#4-iterate-based-on-data)
-*   [5. Organize for Scale](https://docs.greenflash.ai/features/prompt-optimization#5-organize-for-scale)
-*   [Advanced Features](https://docs.greenflash.ai/features/prompt-optimization#advanced-features)
-*   [Conditional Components](https://docs.greenflash.ai/features/prompt-optimization#conditional-components)
-*   [Prompt Chains](https://docs.greenflash.ai/features/prompt-optimization#prompt-chains)
-*   [Getting Started Checklist](https://docs.greenflash.ai/features/prompt-optimization#getting-started-checklist)
-*   [Quick Start (Simple String)](https://docs.greenflash.ai/features/prompt-optimization#quick-start-simple-string)
-*   [Full Implementation (Components)](https://docs.greenflash.ai/features/prompt-optimization#full-implementation-components)
-*   [API Reference](https://docs.greenflash.ai/features/prompt-optimization#api-reference)
-*   [Next](https://docs.greenflash.ai/features/prompt-optimization#next)
+## [SDK Integration Language-specific examples for implementing prompt optimization.](https://docs.greenflash.ai/sdks)

@@ -1,90 +1,14 @@
 ---
-title: Greenflash Docs
+title: Public API
 hidden: false
 deprecated: false
 ---
-
-# Greenflash Docs
-
-[Skip to main content](https://docs.greenflash.ai/features/public-api#content-area)
-
-[Greenflash home page![Image 1: light logo](https://mintcdn.com/greenflash/dolPuTTMnm2vInVv/public/greenflash_logo.png?fit=max&auto=format&n=dolPuTTMnm2vInVv&q=85&s=5b0635308575d5082ba3214adf289bfa)![Image 2: dark logo](https://mintcdn.com/greenflash/dolPuTTMnm2vInVv/public/greenflash_logo_dark_mode.png?fit=max&auto=format&n=dolPuTTMnm2vInVv&q=85&s=c2f8c735e19145c5f28c6d2e8e7fc15e)](https://docs.greenflash.ai/)
-
-Search...
-
-⌘K
-
-##### Getting Started
-
-*   [Quickstart](https://docs.greenflash.ai/intro/quickstart)
-*   [AI Product Analysis](https://docs.greenflash.ai/intro/ai-product-analysis)
-*   [AI Product Optimization](https://docs.greenflash.ai/intro/ai-product-optimization)
-*   [Greenflash Agent](https://docs.greenflash.ai/intro/greenflash-agent)
-
-##### Features
-
-*   [Prompt Optimization & Management](https://docs.greenflash.ai/features/prompt-optimization)
-*   [Model Optimization & Comparison](https://docs.greenflash.ai/features/model-optimization)
-*   [Product Quality Index (PQI)](https://docs.greenflash.ai/features/product-quality-weights)
-
-##### Data & Integrations
-
-*   [Data Curation](https://docs.greenflash.ai/intro/data-curation)
-*   [Events](https://docs.greenflash.ai/features/events)
-*   [Sampling Growth+](https://docs.greenflash.ai/features/sampling)
-*   [Slack App](https://docs.greenflash.ai/features/slack)
-*   [Webhooks Growth+](https://docs.greenflash.ai/intro/webhooks)
-*   [Workflow Integrations](https://docs.greenflash.ai/intro/workflow-integrations)
-
-##### Analyses
-
-*   [Custom Analyses](https://docs.greenflash.ai/features/custom-analyses)
-
-##### Developers
-
-*   [Public API](https://docs.greenflash.ai/features/public-api)
-*   [Agent Skill New!](https://docs.greenflash.ai/features/agent-skill)
-
-*   [Status](https://greenflash.instatus.com/)
-*   [GitHub](https://github.com/greenflash-ai)
-*   [Support](mailto:support@greenflash.ai)
-*    
-
-[Greenflash home page![Image 3: light logo](https://mintcdn.com/greenflash/dolPuTTMnm2vInVv/public/greenflash_logo.png?fit=max&auto=format&n=dolPuTTMnm2vInVv&q=85&s=5b0635308575d5082ba3214adf289bfa)![Image 4: dark logo](https://mintcdn.com/greenflash/dolPuTTMnm2vInVv/public/greenflash_logo_dark_mode.png?fit=max&auto=format&n=dolPuTTMnm2vInVv&q=85&s=c2f8c735e19145c5f28c6d2e8e7fc15e)](https://docs.greenflash.ai/)
-
-Search...
-
-⌘K
-
-*   [Status](https://greenflash.instatus.com/)
-*   [GitHub](https://github.com/greenflash-ai)
-*   [Support](mailto:support@greenflash.ai)
-
-Search...
-
-Navigation
-
-Developers
-
-Public API
-
-[Guides](https://docs.greenflash.ai/intro/quickstart)[API Reference](https://docs.greenflash.ai/api-reference/interactions/capture-interactions-and-messages)[SDKs](https://docs.greenflash.ai/sdks/typescript)[Agent Prompts](https://docs.greenflash.ai/prompts/sdk-integration-python)[Changelog](https://docs.greenflash.ai/changelog)
-
-[Guides](https://docs.greenflash.ai/intro/quickstart)[API Reference](https://docs.greenflash.ai/api-reference/interactions/capture-interactions-and-messages)[SDKs](https://docs.greenflash.ai/sdks/typescript)[Agent Prompts](https://docs.greenflash.ai/prompts/sdk-integration-python)[Changelog](https://docs.greenflash.ai/changelog)
-
-[Developers](https://docs.greenflash.ai/features/public-api)
-
-# Public API
-
-Programmatic access to your conversation data, analytics, and AI-powered insights.
 
 _Everything Greenflash knows about your AI product is available through the API. Embed analytics in your own product, build custom dashboards, automate workflows, or power AI-assisted experiences through the chat endpoint._
 
 * * *
 
-## [​](https://docs.greenflash.ai/features/public-api#authentication)
-
-Authentication
+## Authentication
 
 Every request requires your API key in the `Authorization` header:
 
@@ -96,13 +20,9 @@ Generate keys at [Settings → Developers → API Keys](https://www.greenflash.a
 
 * * *
 
-## [​](https://docs.greenflash.ai/features/public-api#what%E2%80%99s-available)
+## What’s Available
 
-What’s Available
-
-### [​](https://docs.greenflash.ai/features/public-api#data-endpoints-all-plans)
-
-Data Endpoints (All Plans)
+### Data Endpoints (All Plans)
 
 Core data — your conversations, users, organizations, and configuration. Available on every plan, including Free.
 
@@ -162,9 +82,7 @@ Models, Segments & More
 | `POST` | `/v1/ratings` | Log a user rating |
 | `POST` | `/v1/events` | Create a business event |
 
-### [​](https://docs.greenflash.ai/features/public-api#analytics-endpoints-growth+)
-
-Analytics Endpoints (Growth+)
+### Analytics Endpoints (Growth+)
 
 Computed insights, AI-generated summaries, and aggregated metrics. These require a Growth or Enterprise plan.
 
@@ -178,9 +96,7 @@ Computed insights, AI-generated summaries, and aggregated metrics. These require
 | `GET` | `/v1/models/{modelId}/analytics` | Model performance and quality scores |
 | `GET` | `/v1/prompts/{id}/analytics` | Prompt effectiveness and optimization data |
 
-### [​](https://docs.greenflash.ai/features/public-api#chat-endpoint-growth+)
-
-Chat Endpoint (Growth+)
+### Chat Endpoint (Growth+)
 
 | Method | Endpoint | What you get |
 | --- | --- | --- |
@@ -188,9 +104,7 @@ Chat Endpoint (Growth+)
 
 * * *
 
-## [​](https://docs.greenflash.ai/features/public-api#analysis-modes)
-
-Analysis Modes
+## Analysis Modes
 
 Analytics endpoints support two modes. Pick the one that matches your use case.
 
@@ -212,9 +126,7 @@ Analytics endpoints support two modes. Pick the one that matches your use case.
 
 * * *
 
-## [​](https://docs.greenflash.ai/features/public-api#chat-endpoint)
-
-Chat Endpoint
+## Chat Endpoint
 
 The chat endpoint is the same Greenflash AI assistant available in-app and via Slack — now accessible through the API. It streams responses using Server-Sent Events (SSE).
 
@@ -257,14 +169,10 @@ curl -sS -N \
 
 * * *
 
-## [​](https://docs.greenflash.ai/features/public-api#example-end-to-end-setup)
-
-Example: End-to-End Setup
+## Example: End-to-End Setup
 
 Here’s the full loop — create a user, log a conversation, then retrieve analytics.
-### [​](https://docs.greenflash.ai/features/public-api#1-identify-a-user)
-
-1. Identify a user
+### 1. Identify a user
 
 ```
 curl -sS -X POST https://www.greenflash.ai/api/v1/users \
@@ -282,9 +190,7 @@ curl -sS -X POST https://www.greenflash.ai/api/v1/users \
   }'
 ```
 
-### [​](https://docs.greenflash.ai/features/public-api#2-log-a-conversation)
-
-2. Log a conversation
+### 2. Log a conversation
 
 ```
 curl -sS -X POST https://www.greenflash.ai/api/v1/messages \
@@ -311,9 +217,7 @@ curl -sS -X POST https://www.greenflash.ai/api/v1/messages \
   }'
 ```
 
-### [​](https://docs.greenflash.ai/features/public-api#3-retrieve-analytics)
-
-3. Retrieve analytics
+### 3. Retrieve analytics
 
 ```
 curl -sS https://www.greenflash.ai/api/v1/products/YOUR_PRODUCT_ID/analytics?mode=insights \
@@ -338,9 +242,7 @@ curl -sS https://www.greenflash.ai/api/v1/products/YOUR_PRODUCT_ID/analytics?mod
 }
 ```
 
-### [​](https://docs.greenflash.ai/features/public-api#4-ask-the-ai-agent)
-
-4. Ask the AI agent
+### 4. Ask the AI agent
 
 ```
 curl -sS -N \
@@ -355,9 +257,7 @@ The chat agent investigates your data, surfaces root causes with evidence, and r
 
 * * *
 
-## [​](https://docs.greenflash.ai/features/public-api#pagination)
-
-Pagination
+## Pagination
 
 All list endpoints use **Link header pagination** (RFC 8288).
 
@@ -376,9 +276,7 @@ Link: [https://www.greenflash.ai/api/v1/interactions?page=2&limit=50](https://ww
 
 * * *
 
-## [​](https://docs.greenflash.ai/features/public-api#rate-limits)
-
-Rate Limits
+## Rate Limits
 
 **Insights mode analytics** are rate limited on a rolling hourly window:
 
@@ -393,9 +291,7 @@ Use `mode=simple` for dashboards and high-frequency polling. Reserve `mode=insig
 
 * * *
 
-## [​](https://docs.greenflash.ai/features/public-api#white-labeling)
-
-White Labeling
+## White Labeling
 
 Embed Greenflash analytics directly in your product under your own brand. Deliver user- or organization-specific insights powered by Greenflash, with full control over branding and domain.
 *   **Brand control** — Remove all Greenflash branding for a fully native experience
@@ -406,9 +302,7 @@ Available on the Enterprise plan. [Contact us](mailto:founders@greenflash.ai) to
 
 * * *
 
-## [​](https://docs.greenflash.ai/features/public-api#error-handling)
-
-Error Handling
+## Error Handling
 
 | Status | Meaning | What to do |
 | --- | --- | --- |
@@ -419,52 +313,12 @@ Error Handling
 
 * * *
 
-## [​](https://docs.greenflash.ai/features/public-api#next-steps)
+## Next Steps
 
-Next Steps
+## [API Reference Full endpoint documentation with request/response schemas.](https://docs.greenflash.ai/api-reference)
 
-## API Reference
+## [SDK Quickstart Get your first insight in under 5 minutes.](https://docs.greenflash.ai/intro/quickstart)
 
-Full endpoint documentation with request/response schemas.
+## [Claude Code Skill Use Greenflash directly from your coding agent.](https://docs.greenflash.ai/features/claude-code-skill)
 
-## SDK Quickstart
-
-Get your first insight in under 5 minutes.
-
-## Claude Code Skill
-
-Use Greenflash directly from your coding agent.
-
-## Business Events
-
-Link conversations to real business outcomes.
-
-Was this page helpful?
-
-Yes No
-
-[Previous](https://docs.greenflash.ai/features/custom-analyses)[Agent Skill Bring Greenflash insights directly into your coding agent — ask questions, diagnose issues, and implement fixes without leaving the terminal. Next](https://docs.greenflash.ai/features/agent-skill)
-
-⌘I
-
-[Powered by This documentation is built and hosted on Mintlify, a developer documentation platform](https://www.mintlify.com/?utm_campaign=poweredBy&utm_medium=referral&utm_source=greenflash)
-
-On this page
-
-*   [Authentication](https://docs.greenflash.ai/features/public-api#authentication)
-*   [What’s Available](https://docs.greenflash.ai/features/public-api#what%E2%80%99s-available)
-*   [Data Endpoints (All Plans)](https://docs.greenflash.ai/features/public-api#data-endpoints-all-plans)
-*   [Analytics Endpoints (Growth+)](https://docs.greenflash.ai/features/public-api#analytics-endpoints-growth%2B)
-*   [Chat Endpoint (Growth+)](https://docs.greenflash.ai/features/public-api#chat-endpoint-growth%2B)
-*   [Analysis Modes](https://docs.greenflash.ai/features/public-api#analysis-modes)
-*   [Chat Endpoint](https://docs.greenflash.ai/features/public-api#chat-endpoint)
-*   [Example: End-to-End Setup](https://docs.greenflash.ai/features/public-api#example-end-to-end-setup)
-*   [1. Identify a user](https://docs.greenflash.ai/features/public-api#1-identify-a-user)
-*   [2. Log a conversation](https://docs.greenflash.ai/features/public-api#2-log-a-conversation)
-*   [3. Retrieve analytics](https://docs.greenflash.ai/features/public-api#3-retrieve-analytics)
-*   [4. Ask the AI agent](https://docs.greenflash.ai/features/public-api#4-ask-the-ai-agent)
-*   [Pagination](https://docs.greenflash.ai/features/public-api#pagination)
-*   [Rate Limits](https://docs.greenflash.ai/features/public-api#rate-limits)
-*   [White Labeling](https://docs.greenflash.ai/features/public-api#white-labeling)
-*   [Error Handling](https://docs.greenflash.ai/features/public-api#error-handling)
-*   [Next Steps](https://docs.greenflash.ai/features/public-api#next-steps)
+## [Business Events Link conversations to real business outcomes.](https://docs.greenflash.ai/features/events)
