@@ -1,25 +1,27 @@
 ---
 title: Quickstart
-hidden: false
 deprecated: false
+hidden: false
 ---
-
 Let’s get you up and running with Greenflash. By the end of this guide, you’ll have conversations flowing into your dashboard and be ready to start understanding how your users interact with your AI products.
+
 ## Create your account
 
 First things first:
 
 Get started with Greenflash in minutes. Set up your first product and start capturing conversations.
 
-[Get started](https://www.greenflash.ai/sign-up)
+[Get started](/docs/webhooks)
 
 Once you’ve signed up and created an organization, you’ll land on your dashboard. That’s home base.
+
 ## Add your first Product
 
 In Greenflash, **Products** are how you organize everything. Think of them as containers for the AI features you want to track—whether that’s a chatbot, an AI agent, an embedded copilot, or an internal tool.To create one:
-1.   Click `Create Product` on your dashboard (or find it in the `Products` page in the sidebar)
-2.   Fill in the details and add any collaborators
-3.   Hit `Create`
+
+1. Click `Create Product` on your dashboard (or find it in the `Products` page in the sidebar)
+2. Fill in the details and add any collaborators
+3. Hit `Create`
 
 You’ll see a **Product ID** on the next screen. This is what ties your conversations and ratings to this Product. Save it somewhere handy, or just come back here later—it’s not going anywhere.
 
@@ -28,6 +30,7 @@ Already been invited to an existing organization? Ask the owner to add you to th
 ### Keep dev and prod separate
 
 We recommend creating separate Products for development and production. This way you can test your integration freely without muddying your real data.
+
 ## Integrate Greenflash
 
 **Using Claude Code or another Skills-compatible agent?** Skip the manual setup — the [Greenflash agent skill](https://docs.greenflash.ai/features/agent-skill) can handle the entire integration for you. Run `/greenflash-onboard` and it will install the SDK, create the client, and wire up conversation logging in your codebase automatically.
@@ -85,17 +88,20 @@ pip install greenflash[aiohttp]
 ```
 
 See the [Python SDK documentation](https://github.com/greenflash-ai/python?tab=readme-ov-file#with-aiohttp) for more details.
+
 ### Using the API directly
 
 Prefer raw HTTP? All the same functionality is available at `https://www.greenflash.ai/api/v1`. The SDKs are just wrappers around these endpoints.
+
 ## Sending data to Greenflash
 
 Now for the fun part—actually sending data. Here’s what you can log:
-*   **Messages and conversations** between users and your AI
-*   **User profiles** so you can track individuals over time
-*   **Organizations** to group users together
-*   **Ratings** when users give feedback
-*   **Business events** to tie conversations to real outcomes
+
+- **Messages and conversations** between users and your AI
+- **User profiles** so you can track individuals over time
+- **Organizations** to group users together
+- **Ratings** when users give feedback
+- **Business events** to tie conversations to real outcomes
 
 ### Messages and conversations
 
@@ -199,11 +205,12 @@ const response = fetch('https://www.greenflash.ai/api/v1/messages', {
 ```
 
 Here’s what’s happening in that example:
-*   **Message Types**: Different `messageType` values let you distinguish thoughts, tool calls, observations, and final responses
-*   **Tool Integration**: Track what tools your agent called with `toolName`, `input`, and `output`
-*   **Message Threading**: Use `parentExternalMessageId` to show how messages relate to each other
-*   **Context Tracking**: Add extra context about where data came from or when things happened
-*   **External IDs**: Your own identifiers for referencing specific messages later
+
+- **Message Types**: Different `messageType` values let you distinguish thoughts, tool calls, observations, and final responses
+- **Tool Integration**: Track what tools your agent called with `toolName`, `input`, and `output`
+- **Message Threading**: Use `parentExternalMessageId` to show how messages relate to each other
+- **Context Tracking**: Add extra context about where data came from or when things happened
+- **External IDs**: Your own identifiers for referencing specific messages later
 
 Check out the full [messages API reference](https://docs.greenflash.ai/api-reference/log-conversations-and-messages) for everything you can do—system prompts, metadata, custom timestamps, and more.
 
@@ -268,6 +275,7 @@ client.users.create(params);
 ```
 
 See the full [users API reference](https://docs.greenflash.ai/api-reference/create-or-update-a-user-profile) for all the fields you can send.
+
 ### Identifying organizations
 
 Want to group users by company or team? The `/organizations` endpoint has you covered.
@@ -298,6 +306,7 @@ client.organizations.create(params);
 ```
 
 See the full [organizations API reference](https://docs.greenflash.ai/api-reference/create-or-update-an-organization) for more options.
+
 ### Ratings
 
 When users give feedback—thumbs up, star ratings, whatever you’re collecting—send it to the `/ratings` endpoint. You can rate a specific message or an entire conversation.
@@ -325,6 +334,7 @@ client.ratings.create(params);
 ```
 
 See the full [ratings API reference](https://docs.greenflash.ai/api-reference/log-conversation-or-message-ratings) for all the ways you can capture feedback.
+
 ### Business events
 
 This is where things get interesting. The `/events` endpoint lets you tie conversations to real business outcomes—purchases, signups, feature adoption, whatever matters to you.Did a user convert after chatting with your AI? Log it. Now you can actually measure ROI.
