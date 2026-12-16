@@ -144,7 +144,8 @@ export const ReadMeSkills = () => {
           {agent("Claude")}
           {agent("Codex")}
         </div>
-        {["Claude","Codex"].map(name => <React.Fragment key={name}>{fallback(name,setup(name))}</React.Fragment>)}
+        {fallback("Claude",setup("Claude"))}
+        {fallback("Codex",setup("Codex"))}
         <div role="status">{["Claude","Codex"].includes(copied) && "Paste the setup prompt into " + copied + " to continue."}</div>
         <div className="rs-label">Just this skill?</div>
         <div>Run in your project’s terminal and choose your agent. Connecting to ReadMe is a separate step.</div>
