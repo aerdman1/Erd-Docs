@@ -1,6 +1,6 @@
 ---
 title: GitHub Actions for ReadMe
-excerpt: Choose a task, enter your repo details and download a workflow to run in GitHub.
+excerpt: Build a GitHub workflow without writing YAML.
 deprecated: false
 hidden: false
 icon: fad fa-code-branch

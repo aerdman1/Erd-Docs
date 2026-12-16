@@ -1,7 +1,7 @@
 ---
 name: WorkflowBuilder
 ---
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 
 export const WorkflowBuilder = () => {
   const recipes = [
@@ -28,34 +28,44 @@ export const WorkflowBuilder = () => {
   const [rootFolder,setRootFolder] = useState("translations");
   const [languageCodes,setLanguageCodes] = useState("es, fr, ja");
   const [extra,setExtra] = useState("");
+  const [step,setStep] = useState(1);
+  const [advanced,setAdvanced] = useState(false);
+  const [install,setInstall] = useState(false);
   const [showCustom,setShowCustom] = useState(false);
   const [shareNotice,setShareNotice] = useState("");
   const [briefNotice,setBriefNotice] = useState("");
-  const [preview,setPreview] = useState(false);
+  const heading = useRef(null);
   const translate = index === 3;
   const branch = translate ? langBranch : gitBranch;
   const setBranch = translate ? setLangBranch : setGitBranch;
   const task = recipes[index];
+  const go = next => {
+    setNotice(""); setShareNotice(""); setBriefNotice(""); setInstall(false);
+    setStep(next);
+    window.requestAnimationFrame(()=>{
+      const el = heading.current;
+      if (!el) return;
+      el.focus({preventScroll:true});
+      if(el.getBoundingClientRect().top < 160) el.scrollIntoView({block:"start"});
+    });
+  };
   const pick = i => {
-    setIndex(i); setPublish(false); setManual(false); setPreview(false);
-    setNotice(""); setShareNotice(""); setBriefNotice(""); setExtra(""); setShowCustom(false);
+    if (i !== index) {
+      setIndex(i); setManual(false); setPublish(false); setAdvanced(false);
+      setExtra(""); setShowCustom(false); setGitBranch("main"); setTarget("v1.0");
+    }
+    go(2);
   };
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("automation");
     const i = recipes.findIndex(c=>c[3]===id);
-    if(i>=0) pick(i);
-    if(id==="custom") setShowCustom(true);
+    if (i>=0) { setIndex(i); setStep(2); }
+    if (id==="custom") { setStep(3); setShowCustom(true); }
   },[]);
   const pairs = languageCodes.split(",").map(x=>x.split("=").map(v=>v.trim()));
   const languages = pairs.map(pair=>[pair[0],branch+"-"+(pair[1] || pair[0])]);
   const invalid = pairs.length>25 || pairs.some(pair=>pair.length>2 || pair.some(v=>!/^[a-zA-Z0-9]+(?:[-_][a-zA-Z0-9]+)*$/.test(v))) ||
     [0,1].some(i=>new Set(languages.map(pair=>pair[i].toLowerCase())).size!==pairs.length);
-  const explain = [
-    "Use this when engineering owns your API specs. Match each file to its existing slug in ReadMe’s API Definitions.",
-    "Use this for one-way uploads of Markdown guides. If Git Connection already syncs this folder, choose Check pull requests instead.",
-    "For a docs repository synced through Git Connection. ReadMe’s CLI checks pages and API definitions before you merge.",
-    "For translated files already in GitHub. Compare each language folder with its ReadMe branch. Only existing Markdown pages with matching paths are included."
-  ];
   const issue = !safe(branch) ? "Enter a Git branch such as main or release/v2."
      : translate && !safe(rootFolder) ? "Use a relative folder without spaces, such as translations."
     : translate && invalid ? "Use up to 25 unique language codes. For example, fr, ja, zh-CN=zh."
@@ -167,8 +177,9 @@ export const WorkflowBuilder = () => {
   const field = (label, value, update) => <label key={label} className="wb-field">{label}<input type="text" value={value} autoComplete="off" spellCheck={false} maxLength={150} onChange={e => { setNotice(""); update(e.target.value); }} /></label>;
 
   const reset = () => {
-    setBranch(translate ? "v1.0" : "main"); setTarget("v1.0"); setFolder("docs");
-    setFiles([["api/orbit.yaml","orbit.yaml"]]); setRootFolder("translations"); setLanguageCodes("es, fr, ja"); pick(index);
+    setGitBranch("main"); setLangBranch("v1.0"); setTarget("v1.0"); setFolder("docs");
+    setFiles([["api/orbit.yaml","orbit.yaml"]]); setRootFolder("translations"); setLanguageCodes("es, fr, ja");
+    setAdvanced(false); setPublish(false); setManual(false); setExtra(""); setShowCustom(false); go(1);
   };
   const copy = async (content, cb) => {
     try { await navigator.clipboard.writeText(content); cb(true); }
@@ -187,11 +198,6 @@ export const WorkflowBuilder = () => {
     a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
     window.setTimeout(()=>URL.revokeObjectURL(url),2000); setNotice("Download requested");
   };
-  const event = manual ? "Run manually on " + branch : "On changes to " + (translate ? rootFolder+"/" : api ? files.length===1 ? files[0][0] : "any listed file" : folder+"/") + " on " + branch;
-  const destination = api ? (files.length===1 ? files[0][1] : "all "+files.length+" definitions") : "the guides folder";
-  const result = lint ? "On pull requests into "+branch+", check the synced docs and API definitions. No upload or project key needed."
-    : translate ? event + (publish ? ", open a draft PR for each language with changes. Nothing merges automatically." : ", list differences in the GitHub Actions log. No files change.")
-    : event + (publish ? ", preview and then publish " : ", preview changes to ") + destination + " on ReadMe branch " + target + "." + (publish ? " Existing content can be overwritten." : " Nothing is published.");
   const prompt = [
     "Create a complete GitHub Actions workflow for my ReadMe documentation. My request: "+extra.trim(),
     "Here is a starting workflow for "+task[0]+". Adapt it to the request. If another approach fits better, explain why. Verify the branch, paths, Git Connection settings and CLI options. Ask only for missing details. Use secret references, minimum permissions and a read-only test first. Provide a file path, complete YAML and a verification step. Do not commit or publish anything.",
@@ -219,142 +225,146 @@ export const WorkflowBuilder = () => {
 .erd-wb button:disabled{opacity:.5;cursor:default}
 .erd-wb button:focus-visible,.erd-wb input:focus,.erd-wb select:focus,.erd-wb .wb-lines:focus-visible{outline:2px solid var(--wb-accent);outline-offset:2px}
 .erd-wb svg{flex:none;display:block}
-.erd-wb .wb-top,.erd-wb .wb-ico,.erd-wb .wb-add,.erd-wb .wb-bar,.erd-wb .wb-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.erd-wb .wb-top{margin-bottom:12px;font-weight:700;font-size:16px}
-.erd-wb .wb-link{color:var(--wb-accent);font-size:13px}
+.erd-wb{max-width:690px;overflow-wrap:anywhere;margin:24px 0 40px}
+.erd-wb .wz-status,.erd-wb .wz-bottom,.erd-wb .wz-tools,.erd-wb .wz-row,.erd-wb .wz-cta{display:flex;align-items:center;gap:12px}
+.erd-wb .wz-status{font-size:13px;color:var(--wb-muted);font-weight:500}
+.erd-wb .wz-steps{display:flex;gap:4px}
+.erd-wb .wz-steps span{width:22px;height:4px;border-radius:3px;background:var(--wb-line)}
+.erd-wb .wz-steps span[data-done=true]{background:var(--wb-accent)}
+.erd-wb .wz-title{font-size:22px;line-height:1.32;letter-spacing:-.4px;font-weight:650;margin:12px 0 18px;scroll-margin-top:205px;outline:none}
+.erd-wb .wz-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.erd-wb .wz-choice{display:grid;grid-template-columns:38px 1fr 18px;gap:14px;padding:15px 18px;border:1px solid var(--wb-line);border-radius:12px;justify-items:start;font-size:15px;line-height:1.4;transition:background-color .15s,border-color .15s}
+.erd-wb .wz-choice:hover,.erd-wb .wz-choice:focus-visible{border-color:var(--wb-accent);background:var(--wb-tint)}
+.erd-wb .wz-icon{width:38px;height:38px;border-radius:10px;background:var(--wb-tint);color:var(--wb-accent);display:grid;place-items:center}
+.erd-wb .wz-choice>svg{color:var(--wb-muted)}
+.erd-wb .wz-muted,.erd-wb .wz-sub{color:var(--wb-muted);font-size:14px;line-height:1.5;font-weight:400}
+.erd-wb .wz-sub{display:block;margin-top:3px;font-size:13px}
+.erd-wb .wz-inputs,.erd-wb .wz-advanced{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.erd-wb .wz-advanced{padding:16px 0 4px}
+.erd-wb .wz-row{align-items:flex-end}
+.erd-wb .wb-field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;font-size:14px;font-weight:600;margin:0;color:var(--wb-text)}
+.erd-wb .wb-field input,.erd-wb .wb-field select,.erd-wb .wb-field textarea{width:100%;min-width:0;padding:10px 12px;border:1px solid var(--wb-line);border-radius:8px;background:var(--wb-bg);color:var(--wb-text);font:400 14px/1.5 system-ui;margin:0;min-height:44px}
+.erd-wb .wb-field input{font-family:ui-monospace,Menlo,monospace}
+.erd-wb .wb-field textarea{resize:vertical}
+.erd-wb .wb-link{justify-self:start;color:var(--wb-accent);font-size:14px;font-weight:550;min-height:30px}
 .erd-wb .wb-link:hover{text-decoration:underline}
-.erd-wb .wb-desc,.erd-wb .wb-add{font-size:12px;font-weight:400;color:var(--wb-muted)}
-.erd-wb .wb-config{display:grid;gap:16px;padding:20px 0;grid-template-columns:minmax(0,1fr)}
-.erd-wb .wb-row{display:flex;gap:14px;align-items:flex-end}
-.erd-wb .wb-field{display:flex;flex:1;min-width:0;flex-direction:column;gap:6px;color:var(--wb-text);font-size:13px;font-weight:600;line-height:1.45;margin:0}
-.erd-wb .wb-field input,.erd-wb .wb-field select{display:block;border:1px solid var(--wb-line);border-radius:8px;background-color:var(--wb-bg);color:var(--wb-text);padding:8px 10px;min-width:0;width:100%;height:40px;margin:0;font-weight:400;font-family:inherit;font-size:14px;box-shadow:none}
-.erd-wb .wb-field input{font:13px ui-monospace,Menlo,monospace}
-.erd-wb .wb-remove{height:40px;width:28px;color:var(--wb-muted)}
-.erd-wb .wb-add{margin-top:-7px}
-.erd-wb .wb-note{display:flex;align-items:flex-start;gap:9px;padding:12px 14px;background:var(--wb-tint);border-radius:9px;font-size:13px;overflow-wrap:anywhere}
-.erd-wb .wb-note svg{color:var(--wb-accent);margin-top:1px}
-.erd-wb .wb-note[data-alert=true]{background:var(--wb-amber);color:var(--wb-warn)}
-.erd-wb .wb-note[data-alert=true] svg{color:inherit}
-.erd-wb .wb-code{background:#101a2b;color:#d9e7fb;border-radius:12px;overflow:hidden;border:1px solid #30415b}
-.erd-wb .wb-bar,.erd-wb .wb-actions{padding:12px 16px;background:#19263c;font-size:12px}
-.erd-wb .wb-bar{font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
-.erd-wb .wb-badge{color:#cae2ff;background:#2c4160;border-radius:6px;padding:3px 8px;font:600 12px system-ui}
-.erd-wb .wb-lines{padding:12px 16px;max-height:294px;overflow:auto;white-space:pre;font:12px/1.8 ui-monospace,Menlo,monospace;tab-size:2;scrollbar-color:#526887 #101a2b;color:#e4ebf8}
-.erd-wb .wb-num{display:inline-block;width:2em;margin-right:16px;text-align:right;color:#8ea3c1;user-select:none}
-.erd-wb .wb-key{color:#77d3fc}
-.erd-wb .wb-actions{justify-content:flex-end;gap:8px}
-.erd-wb .wb-actions span{margin-right:auto;color:#a3f0db}
-.erd-wb .wb-actions span:empty{display:none}
-.erd-wb .wb-actions button{border-radius:7px;padding:8px 11px;border:1px solid #536986;color:#fff;font:600 13px system-ui}
-.erd-wb .wb-actions .wb-primary{background:#2866de;border-color:#417cec}
-.erd-wb .wb-actions button:enabled:hover{filter:brightness(1.15);border-color:white}
-.erd-wb .wb-setup{margin-top:24px;font-size:14px}
-.erd-wb .wb-heading{font-size:18px;font-weight:700}
-.erd-wb .wb-setup ol{margin:12px 0;padding-left:22px}
-.erd-wb .wb-setup li{margin:7px 0;padding-left:3px;overflow-wrap:anywhere}
-.erd-wb .wb-setup code{white-space:normal;overflow-wrap:anywhere}
-@container (max-width:540px){
-.erd-wb .wb-row{flex-direction:column;align-items:stretch;gap:10px;position:relative}
-.erd-wb .wb-remove{position:absolute;right:0;top:-6px;height:27px}
-.erd-wb .wb-actions{padding:10px;justify-content:center}
-.erd-wb .wb-actions span{width:100%}
-.erd-wb .wb-lines{padding:10px 6px}
-.erd-wb .wb-num{margin-right:8px}
-.erd-wb .wb-actions button{padding:8px}
-}
-.erd-wb .wf-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.erd-wb .wf-menu button{justify-content:flex-start;border:1px solid var(--wb-line);padding:14px;gap:11px;border-radius:11px;line-height:1.4;font-weight:600}
-.erd-wb .wf-menu svg{color:var(--wb-accent)}
-.erd-wb .wf-menu button:hover{border-color:var(--wb-accent)}
-.erd-wb .wf-menu button[aria-pressed=true]{background:var(--wb-tint);border-color:var(--wb-accent);box-shadow:inset 0 0 0 1px var(--wb-accent)}
-.erd-wb .wf-dot{margin-left:auto;flex:none;border-radius:50%;border:1px solid var(--wb-line);width:16px;height:16px}
-.erd-wb [aria-pressed=true] .wf-dot{border:5px solid var(--wb-accent)}
-.erd-wb .wf-tip,.erd-wb .wf-hint,.erd-wb .wf-foot{font-size:13px;color:var(--wb-muted);overflow-wrap:anywhere}
-.erd-wb .wf-tip{margin:13px 0 0;font-size:14px}
-.erd-wb .wf-hint{display:block;margin:0 0 9px}
-.erd-wb .wf-hint:empty{display:none}
-.erd-wb .wb-config .wf-hint{margin:-9px 0 0}
-.erd-wb .wf-maps{font:12px/1.85 ui-monospace,Menlo,monospace;padding:10px 14px;overflow-wrap:anywhere;color:var(--wb-text);border:1px solid var(--wb-line);border-radius:9px}
-.erd-wb .wf-maps span:last-child{color:var(--wb-accent)}
-.erd-wb .wf-foot{display:flex;align-items:center;justify-content:space-between;margin:10px 0;gap:10px}
-.erd-wb .wf-see{color:#bddfff;font:600 13px system-ui;min-height:28px}
-.erd-wb .wb-actions{background:#101a2b;padding:14px}
-.erd-wb .wb-bar{padding:9px 14px}
-.erd-wb .wb-bar>span{min-width:0}
-.erd-wb .wb-lines{border-bottom:1px solid #30415b}
-.erd-wb .wb-actions .wb-primary,.erd-wb .wf-copy{background:#215dcc;color:white}
-.erd-wb .wf-extra{margin-top:22px;padding:14px 16px;border:1px solid var(--wb-line);border-radius:12px;background:transparent}
-.erd-wb .wf-extra summary{font-weight:600;cursor:pointer;color:var(--wb-text);margin:0;padding:0}
-.erd-wb .wf-extra .wb-field{margin:15px 0 7px}
-.erd-wb .wf-extra textarea{width:100%;padding:10px;font-size:14px;font-family:inherit;font-weight:400;resize:vertical;background:var(--wb-bg);border:1px solid var(--wb-line);border-radius:8px;color:var(--wb-text)}
-.erd-wb .wf-copy{padding:9px 12px;border-radius:7px;margin:12px 0 5px}
-@container(max-width:550px){
-.erd-wb .wf-menu{grid-template-columns:minmax(0,1fr);gap:7px}
-.erd-wb .wf-menu button{padding:11px 12px}
-.erd-wb .wb-actions{padding:10px;gap:7px}
-.erd-wb .wb-actions button{min-height:42px;flex:1 0 auto}
-.erd-wb .wb-field input,.erd-wb .wb-field select{font-size:16px}
+.erd-wb .wz-remove{color:var(--wb-muted);font-size:13px;min-height:44px}
+.erd-wb .wz-defaults{margin-top:16px;padding:12px 14px;border-radius:9px;background:var(--wb-tint);font-size:14px}
+.erd-wb .wz-defaults[data-alert=true]{color:var(--wb-warn);background:var(--wb-amber)}
+.erd-wb .wz-toggle{font-size:14px;margin:15px 0 0;color:var(--wb-accent);font-weight:550;min-height:32px}
+.erd-wb .wz-bottom,.erd-wb .wz-tools{justify-content:space-between;flex-wrap:wrap}
+.erd-wb .wz-bottom{margin-top:22px;padding-top:18px;border-top:1px solid var(--wb-line)}
+.erd-wb .wz-back{font-weight:500;min-height:42px}
+.erd-wb .wz-primary{padding:11px 18px;background:#215dcc;color:#fff;border-radius:9px;font-size:14px;min-height:44px}
+.erd-wb .wz-primary:enabled:hover{background:#194fb4}
+.erd-wb .wz-cta{margin:20px 0;flex-wrap:wrap;gap:20px}
+.erd-wb .wz-file{font:13px/1.6 ui-monospace,Menlo,monospace;color:var(--wb-muted);margin-top:10px}
+.erd-wb .wz-note{font-size:13px;color:var(--wb-muted);margin:8px 0}
+.erd-wb .wz-note:empty{display:none}
+.erd-wb .wz-tools{gap:8px}
+.erd-wb .wz-tools .wb-link,.erd-wb .wz-tools .wz-back{font-size:13px}
+.erd-wb details{border:0;border-top:1px solid var(--wb-line);margin:0;padding:0;border-radius:0;background:transparent}
+.erd-wb details summary{color:var(--wb-text);font-size:14px;font-weight:550;cursor:pointer;margin:0;padding:14px 0;line-height:1.5;background:none}
+.erd-wb details[open]{padding-bottom:16px}
+.erd-wb details ol{padding-left:22px;margin:0;font-size:14px}
+.erd-wb details li{padding-left:4px;margin:6px 0}
+.erd-wb details code{white-space:normal;overflow-wrap:anywhere}
+.erd-wb .wb-lines{background:#101a2b;color:#e4ebf8;padding:14px;border-radius:10px;max-height:310px;white-space:pre;overflow:auto;font:13px/1.65 ui-monospace,Menlo,monospace}
+.erd-wb .wf-copy{color:var(--wb-accent);font-size:14px;margin-top:12px}
+.erd-wb .wf-tip,.erd-wb .wf-hint{display:block;color:var(--wb-muted);font-size:13px;margin-top:8px}
+@container (max-width:530px){
+.erd-wb .wz-title{font-size:20px}
+.erd-wb .wz-choice{padding:13px 12px;gap:10px;grid-template-columns:32px 1fr 14px;font-size:14px}
+.erd-wb .wz-icon{width:32px;height:32px}
+.erd-wb .wz-sub{font-size:13px}
+.erd-wb .wz-row{flex-direction:column;align-items:stretch;gap:12px}
+.erd-wb .wb-field input,.erd-wb .wb-field textarea,.erd-wb .wb-field select{font-size:16px}
+.erd-wb .wz-remove{min-height:30px;align-self:flex-end}
+.erd-wb .wz-cta{gap:14px}
+.erd-wb .wz-primary{padding:10px 14px}
 }
 `;
-  return <div className="erd-wb" onChange={()=>{setNotice("");setBriefNotice("");}}>
+  const titles = ["Update my API reference","Publish my guides","Check docs before merging","Review translations"];
+  const descriptions = [
+    "Sync OpenAPI files from GitHub to ReadMe.",
+    "Upload a folder of Markdown files to ReadMe.",
+    "Flag errors in pull requests for a Git-connected project.",
+    "Compare translated files with their language branches."
+  ];
+  const questions = ["Where’s your OpenAPI file?","Where are your guides?","Which branch gets your pull requests?","Which languages do you want to review?"];
+  const sourceName = api ? (files.length === 1 ? files[0][0] : "any of the " + files.length + " specs") : folder+"/";
+  const behavior = lint ? "GitHub checks your docs and API definitions on pull requests into "+branch+". Nothing is published." :
+    translate ? (manual ? "Run manually on " : "When translations change on ")+branch+(publish ? ", open draft pull requests for changed languages." : ", report differences without changing any files.") :
+    (manual ? "Run manually on "+branch : "When "+sourceName+" changes on "+branch) + (publish ? ", publish to " : ", preview updates to ") + target + " in ReadMe." + (publish ? " This can overwrite existing content." : " Nothing is published.");
+  const sectionHeading = step===1 ? "What do you want to do?" : step===2 ? questions[index] : "Your workflow is ready";
+  const back = () => <button type="button" className="wz-back" onClick={()=>go(step-1)}>{icon("M19 12H5m6-6-6 6 6 6",16)}Back</button>;
+  return <div className="erd-wb" onChange={()=>{setBriefNotice("");setShareNotice("");}}>
     <style>{css}</style>
-    <div className="wb-top"><span>What do you want GitHub to do?</span><button type="button" className="wb-link" onClick={share}>Copy template link</button></div>
-    {shareNotice && <div className="wf-hint" role="status">{shareNotice}</div>}
-    <div className="wf-menu" role="group" aria-label="Choose a workflow">
-      {recipes.map((r,i)=><button type="button" key={r[3]} aria-pressed={i===index} aria-label={r[0]} onClick={()=>{if(i!==index)pick(i);}}>
-        {icon(r[2],20)}<span>{r[0]}</span><span className="wf-dot" />
+    <div className="wz-status"><span className="wz-steps" aria-hidden="true">{[1,2,3].map(n=><span key={n} data-done={n<=step}/>)}</span>Step {step} of 3</div>
+    <div className="wz-title" role="heading" aria-level="2" ref={heading} tabIndex={-1}>{sectionHeading}</div>
+    {step===1 && <div className="wz-list">
+      {recipes.map((r,i)=><button key={r[3]} type="button" className="wz-choice" onClick={()=>pick(i)}>
+        <span className="wz-icon">{icon(r[2],20)}</span>
+        <span>{titles[i]}<span className="wz-sub">{descriptions[i]}</span></span>
+        {icon("M9 5l7 7-7 7",17)}
       </button>)}
-    </div>
-    <div className="wf-tip">{explain[index]}</div>
-    <div className="wb-config">
-      {api && files.map((f,i) => <div className="wb-row" key={i}>
-        {["OpenAPI file","ReadMe definition slug"].map((label,k) => field(label, f[k], v => setFiles(files.map((pair,j) => j === i ? pair.map((x,n) => n === k ? v : x) : pair))))}
-        {files.length > 1 && <button type="button" className="wb-remove" aria-label={"Remove file " + (i+1)} onClick={() => { setNotice(""); setFiles(files.filter((_,j) => j !== i)); }}>{icon("M5 5l14 14M5 19 19 5",15)}</button>}
-      </div>)}
-      {api && files.length < 8 && <div className="wb-add"><button type="button" className="wb-link" onClick={()=>{setNotice("");setFiles([...files,["",""]]);}}>+ Add another spec</button></div>}
-      {index===1 && field("Guides folder",folder,setFolder)}
-      <div className="wb-row">
-        {field(lint ? "Pull request base branch" : translate ? "Source branch" : "GitHub branch",branch,setBranch)}
-        {translate ? field("Translations folder",rootFolder,setRootFolder) : !lint && field("ReadMe branch",target,setTarget)}
+    </div>}
+    {step===2 && <div>
+      <div className="wz-inputs">
+        {api && <>
+          {files.map((f,i)=><div className="wz-row" key={i}>
+            {["File path in GitHub","Definition slug in ReadMe"].map((label,k)=>field(label,f[k],v=>setFiles(files.map((pair,j)=>j===i?pair.map((x,n)=>n===k?v:x):pair))))}
+            {files.length>1 && <button type="button" className="wz-remove" aria-label={"Remove file "+(i+1)} onClick={()=>setFiles(files.filter((_,j)=>j!==i))}>Remove</button>}
+          </div>)}
+          <span className="wz-muted">Replace the examples with your file path and the slug listed under API Definitions in ReadMe.</span>
+        </>}
+        {index===1 && <>{field("Folder in GitHub",folder,setFolder)}<span className="wz-muted">Use a folder that ReadMe’s Git Connection doesn’t already sync.</span></>}
+        {lint && <>{field("Target branch",branch,setBranch)}<span className="wz-muted">Enter the branch your team merges into, usually main.</span></>}
+        {translate && <>
+          {field("Language codes",languageCodes,setLanguageCodes)}
+          <span className="wz-muted">Separate codes with commas. For example, {rootFolder}/{pairs[0][0]||"es"}/docs/ is compared with docs/ on {languages[0][1]}.</span>
+        </>}
       </div>
-      {translate && <>
-        {field("Language codes",languageCodes,setLanguageCodes)}
-        <span className="wf-hint">Separate codes with commas. Use zh-CN=zh when the folder and branch use different codes.</span>
-        {!issue && <div className="wf-maps">{languages.map(pair=><div key={pair[0]}><span>{rootFolder}/{pair[0]}/docs/</span> → <span>{pair[1]} · docs/</span></div>)}</div>}
-      </>}
-      {!lint && <div className="wb-row">
-        <label className="wb-field">Run workflow<select value={manual ? "manual" : "push"} onChange={e=>setManual(e.target.value==="manual")}><option value="push">On changes or manually</option><option value="manual">Manually only</option></select></label>
-        <label className="wb-field">What happens<select value={publish ? "publish" : "preview"} onChange={e=>setPublish(e.target.value==="publish")}><option value="preview">{translate ? "Report only" : "Dry run only"}</option><option value="publish">{translate ? "Open draft pull requests" : "Dry run, then publish"}</option></select></label>
+      {!lint && <button type="button" className="wz-toggle" aria-expanded={advanced} onClick={()=>setAdvanced(!advanced)}>
+        {advanced ? "Hide settings" : "More settings"}{icon(advanced ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6",16)}
+      </button>}
+      {!lint && advanced && <div className="wz-advanced">
+        {api && files.length<8 && <button type="button" className="wb-link" onClick={()=>setFiles([...files,["",""]])}>+ Add another spec</button>}
+        <div className="wz-row">
+          {field(translate ? "Source branch" : "GitHub branch",branch,setBranch)}
+          {translate ? field("Translations folder",rootFolder,setRootFolder) : field("ReadMe branch",target,setTarget)}
+        </div>
+        {translate && <span className="wz-muted">If the folder and branch use different codes, enter a mapping like zh-CN=zh in Language codes.</span>}
+        <div className="wz-row">
+          <label className="wb-field">When to run<select value={manual?"manual":"push"} onChange={e=>setManual(e.target.value==="manual")}><option value="push">On changes or manually</option><option value="manual">Manually only</option></select></label>
+          <label className="wb-field">What to do<select value={publish?"publish":"preview"} onChange={e=>setPublish(e.target.value==="publish")}><option value="preview">{translate?"Report only":"Preview only"}</option><option value="publish">{translate?"Open draft pull requests":"Preview, then publish"}</option></select></label>
+        </div>
       </div>}
-      <div className="wb-note" data-alert={!!issue||publish} role="status">{icon(issue||publish ? "M12 8v5m0 3v.2M2 20 12 3l10 17Z" : "M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20M7.5 12l3 3 6-6",18)}<span>{issue || result}</span></div>
-    </div>
-    <div className="wb-code">
-      <div className="wb-bar">
-        <span>{path}</span>
-        <button type="button" disabled={!!issue} aria-expanded={preview} className="wf-see" onClick={()=>setPreview(!preview)}>{preview ? "Hide YAML" : "View YAML"}{icon(preview ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6",15)}</button>
+      <div className="wz-defaults" role="status" data-alert={!!issue||publish}>{issue || behavior}{issue && !advanced && !lint && (!safe(branch) || !safe(translate ? rootFolder : target)) && <button type="button" className="wb-link" onClick={()=>setAdvanced(true)}>Edit settings</button>}</div>
+      <div className="wz-bottom">{back()}<button type="button" className="wz-primary" disabled={!!issue} onClick={()=>go(3)}>Create workflow {icon("M5 12h14m-6-6 6 6-6 6",16)}</button></div>
+    </div>}
+    {step===3 && <div>
+      <div className="wz-muted">{behavior}</div>
+      <div className="wz-file">{filename}</div>
+      <div className="wz-cta">
+        <button type="button" className="wz-primary" onClick={()=>{download();setInstall(true);}}>{icon("M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",17)}Download workflow</button>
+        <button type="button" className="wb-link" onClick={()=>copy(yaml,ok=>{setNotice(ok?"YAML copied":"Copy blocked. Use Download workflow.");if(ok)setInstall(true);})}>Copy YAML</button>
       </div>
-      {preview && !issue && <div tabIndex={0} className="wb-lines" role="region" aria-label="Generated workflow YAML">{lines.map((line,i)=>{
-        const match=line.match(/^(\s*(?:- )?)([a-zA-Z_-]+:)(.*)$/);
-        return <div key={i}><span className="wb-num" aria-hidden="true">{i+1}</span>{match ? <>{match[1]}<span className="wb-key">{match[2]}</span>{match[3]}</>:line}</div>;
-      })}</div>}
-      <div className="wb-actions"><span role="status">{notice}</span>
-        <button type="button" disabled={!!issue} onClick={()=>copy(yaml,ok=>{setNotice(ok ? "Copied YAML" : "Copy blocked. Use Download.");})}>{icon("M9 9h12v12H9ZM15 6V3H3v12h3",16)}Copy YAML</button>
-        <button type="button" className="wb-primary" disabled={!!issue} onClick={download}>{icon("M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",16)}Download workflow</button>
-      </div>
-    </div>
-    <div className="wf-foot"><span>Generated locally. No repository access required.</span><button type="button" className="wb-link" onClick={reset}>Reset</button></div>
-    <div className="wb-setup">
-      <div className="wb-heading">Run it in GitHub</div>
-      <ol>
-        {translate ? <li>Use one repository with existing language branches and matching page paths. This compares full Markdown files, including frontmatter. It skips new, moved or deleted pages and leaves menu files alone.</li> :
-          lint ? <li>Choose the docs repository linked to ReadMe. This check runs from the repository root.</li> :
-          <li>In your GitHub repo, go to Settings → Secrets and variables → Actions. Save the ReadMe project key as <code>README_API_KEY</code>. Use a project where Git Connection doesn’t already sync this content.</li>}
-        {translate && publish && <li>Allow GitHub Actions to create pull requests in repository settings. This mode needs write access to contents and pull requests. Review all replacements before merging. If a translation PR is open, the workflow skips that language until you resolve it and rerun.</li>}
-        <li>Save the file at <code>{path}</code> and merge it into your default branch.{!lint && branch && !issue && <> Make sure the file also exists on <code>{branch}</code> for that branch to run it.</>}</li>
-        <li>{lint ? "Open a pull request into the selected branch and review the check." : "From Actions, select this workflow and choose Run workflow on the selected GitHub branch. Check the run log."} {!lint && !publish && (translate ? "Once the report looks right, switch to draft pull requests here and replace the file." : "When you’re ready, choose Dry run, then publish above and replace the file.")}</li>
-      </ol>
-    </div>
-    <details className="wf-extra" open={showCustom} onToggle={e=>setShowCustom(e.currentTarget.open)}>
+      <div className="wz-note" role="status">{notice}</div>
+      <details open={install} onToggle={e=>setInstall(e.currentTarget.open)}>
+        <summary>How to run it in GitHub</summary>
+        <ol>
+          {translate ? <li>Use existing language branches in the same repo. Only matching Markdown files are compared. New, renamed and deleted pages are skipped.</li> :
+           lint ? <li>Use the docs repo linked to ReadMe. Checks run from the root of the repository.</li> :
+           <li>In GitHub, go to Settings → Secrets and variables → Actions. Save your ReadMe project key as <code>README_API_KEY</code>.</li>}
+          {translate && publish && <li>Allow GitHub Actions to create pull requests. Review whole-file replacements before merging. If a language already has an open translation PR, resolve it and rerun.</li>}
+          <li>Save the file at <code>{path}</code> on your default branch. Make sure it’s also on <code>{branch}</code>.</li>
+          <li>{lint ? "Open a pull request into "+branch+" and review the check." : "In Actions, select the workflow and choose Run workflow on "+branch+". Review the log."}</li>
+          {!lint && !publish && <li>Ready to {translate?"create drafts":"publish"}? Go back, open More settings, change What to do and replace the workflow file.</li>}
+        </ol>
+      </details>
+      <details><summary>View YAML</summary><div className="wb-lines" role="region" aria-label="Generated workflow YAML" tabIndex={0}>{yaml}</div></details>
+      <details className="wf-extra" open={showCustom} onToggle={e=>setShowCustom(e.currentTarget.open)}>
       <summary>Need a different workflow?</summary>
       <label className="wb-field">Describe what should change<textarea rows={3} value={extra} maxLength={1600} placeholder={hints[index]} onChange={e=>setExtra(e.target.value)} /></label>
       <button type="button" className="wb-link" onClick={()=>{setExtra(hints[index]);setBriefNotice("");}}>Use example</button>
@@ -362,5 +372,11 @@ export const WorkflowBuilder = () => {
       <button type="button" className="wf-copy" disabled={!extra.trim() || !!issue} onClick={()=>copy(prompt,ok=>setBriefNotice(ok ? "Copied. Paste into your coding assistant." : "Copy blocked by your browser."))}>Copy request and YAML</button>
       <span className="wf-hint" role="status">{briefNotice}</span>
     </details>
+      <div className="wz-bottom">{back()}<div className="wz-tools">
+        <button type="button" className="wb-link" onClick={share}>Copy template link</button>
+        <button type="button" className="wb-link" onClick={reset}>Start over</button>
+      </div></div>
+      <div role="status" className="wz-note">{shareNotice}</div>
+    </div>}
   </div>;
 };
