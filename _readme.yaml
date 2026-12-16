@@ -19,6 +19,7 @@ navigation:
     icon: far fa-bullhorn
   - kind: discuss
     name: Discussions
+    hidden: true
     icon: far fa-comments
   - kind: url
     url: /docs/all-components
