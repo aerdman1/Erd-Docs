@@ -6,6 +6,7 @@ hidden: false
 icon: fad fa-code-branch
 metadata:
   robots: noindex
+table_of_contents: false
 ---
 Choose a template and edit the Orbit examples to see the YAML change. Everything runs in your browser. This demo never connects to GitHub or publishes to ReadMe.
 
