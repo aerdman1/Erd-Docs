@@ -1,0 +1,203 @@
+---
+name: WorkflowBuilder
+---
+import React, { useState } from "react";
+
+export const WorkflowBuilder = () => {
+  const recipes = [
+    ["Sync OpenAPI", "API definitions", "M8 4 2 12l6 8m8-16 6 8-6 8M14 3l-4 18", "openapi"],
+    ["Publish guides", "Markdown folder", "M3 5q4-2 9 1 5-3 9-1v15q-4-2-9 0-5-2-9 0ZM12 6v14", "guides"],
+    ["Check pull requests", "Git Connection", "M9 5h11M9 12h11M9 19h11M2 5l1.5 1.5L6 3M2 12l1.5 1.5L6 10M2 19l1.5 1.5L6 17", "lint"]
+  ];
+  const [index, setIndex] = useState(0);
+  const [branch, setBranch] = useState("main");
+  const [target, setTarget] = useState("v1.0");
+  const [folder, setFolder] = useState("docs");
+  const [files, setFiles] = useState([["api/orbit.yaml","orbit.yaml"]]);
+  const [publish, setPublish] = useState(false);
+  const [manual, setManual] = useState(false);
+  const [notice, setNotice] = useState("");
+  const api = index === 0, lint = index === 2;
+  const filename = "readme-" + recipes[index][3] + ".yml";
+  const path = ".github/workflows/" + filename;
+  const icon = (d, size = 19) => <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>;
+  const safe = x => /^[A-Za-z0-9_][A-Za-z0-9_.-]*(\/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$/.test(x) && !x.includes("..") && !/(\.lock|\.)(\/|$)/i.test(x);
+  const issue = !safe(branch) ? "Enter a Git branch such as main or release/v2."
+    : !lint && !safe(target) ? "Enter a ReadMe branch such as v1.0."
+    : api && files.some(f => !safe(f[0]) || !/\.(json|ya?ml)$/i.test(f[0])) ? "Use a relative .json, .yaml or .yml path without spaces, such as api/orbit.yaml."
+    : api && files.some(f => !safe(f[1]) || f[1].includes("/")) ? "Enter each definition slug as it appears in ReadMe, without spaces or slashes."
+    : api && [0,1].some(i => new Set(files.map(f => f[i].toLowerCase())).size !== files.length) ? "Give each file a unique path and a different ReadMe slug."
+    : index === 1 && !safe(folder) ? "Use a relative folder such as docs/guides without spaces or a trailing slash." : "";
+  const lines = ["name: ReadMe " + recipes[index][0], "", "on:"];
+  if (lint || !manual) {
+    lines.push(lint ? "  pull_request:" : "  push:", "    branches: ['" + branch + "']");
+    if (!lint) {
+      lines.push("    paths:");
+      (api ? files.map(f => f[0]) : [folder + "/**"]).forEach(p => lines.push("      - '" + p + "'"));
+    }
+  }
+  lines.push("  workflow_dispatch:", "", "permissions:", "  contents: read", "", "jobs:", "  " + (lint ? "check" : publish ? "sync" : "preview") + ":");
+  if (!lint) lines.push("    if: github.ref == 'refs/heads/" + branch + "'");
+  lines.push("    runs-on: ubuntu-latest", "    steps:", "      - uses: actions/checkout@v6", "        with:", "          persist-credentials: false");
+  const action = (label, cmd) => lines.push("", "      - name: " + label, "        uses: readmeio/rdme@v12", "        with:", "          rdme: >-", ...cmd.map(c => "            " + c));
+  if (lint) {
+    lines.push("      - uses: actions/setup-node@v6", "        with:", "          node-version: '24'", "      - name: Check pages and API definitions", "        run: npx --yes @readme/cli@0.6.1 lint");
+  } else {
+    const key = "--key=$" + "{{ secrets.README_API_KEY }}";
+    const destination = "--branch=" + target;
+    if (api) files.forEach(f => action("Validate " + f[0], ["openapi validate ./" + f[0]]));
+    const upload = (f, dry) => {
+      const args = [api ? "openapi upload ./" + f[0] : "docs upload ./" + folder, destination];
+      if (api) args.push("--slug=" + f[1]);
+      if (dry) args.push("--dry-run");
+      else if (api) args.push("--confirm-overwrite");
+      action((dry ? "Preview " : "Publish ") + (api ? f[1] : "guides"), [...args, key]);
+    };
+    const sources = api ? files : [[folder]];
+    sources.forEach(f => upload(f, true));
+    if (publish) sources.forEach(f => upload(f, false));
+  }
+  const yaml = issue ? "" : lines.join("\n") + "\n";
+  const reset = () => {
+    setBranch("main"); setTarget("v1.0"); setFolder("docs"); setFiles([["api/orbit.yaml","orbit.yaml"]]); setPublish(false); setManual(false); setNotice("");
+  };
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(yaml); setNotice("Copied YAML"); }
+    catch (e) {
+      const el = document.createElement("textarea");
+      el.value = yaml; el.style.position = "fixed"; el.style.opacity = "0";
+      document.body.appendChild(el); el.select();
+      try { setNotice(document.execCommand("copy") ? "Copied YAML" : "Use Download instead"); }
+      catch (error) { setNotice("Use Download instead"); }
+      el.remove();
+    }
+  };
+  const download = () => {
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(new Blob([yaml], {type:"text/yaml"}));
+    link.href = url; link.download = filename; document.body.appendChild(link); link.click(); link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 2000);
+    setNotice("Download requested");
+  };
+  const field = (label, value, update) => <label key={label} className="wb-field">{label}<input type="text" value={value} autoComplete="off" spellCheck={false} maxLength={150} onChange={e => { setNotice(""); update(e.target.value); }} /></label>;
+  const state = lint ? "Check only" : publish ? "Publishes changes" : "Dry run";
+  const summary = lint ? "Runs on pull requests into " + branch + ". Checks the synced repository without publishing or using a project key."
+    : (manual ? "Run manually on " + branch : "When " + (api ? files.length > 1 ? "any listed file changes" : files[0][0] + " changes" : folder + "/ changes") + " on " + branch) +
+      (publish ? ", preview and then publish " : ", preview ") + (api ? (files.length === 1 ? "one definition" : "all " + files.length + " definitions") : "the whole guides folder") + " on " + target + "." + (publish ? " Existing content can be overwritten." : " Nothing is written to ReadMe.");
+  const css = `
+.erd-wb{--wb-accent:#2461d9;--wb-muted:#536174;--wb-line:#dce2ec;--wb-tint:#f0f6ff;--wb-bg:#fff;--wb-text:#1d283b;--wb-warn:#944900;--wb-amber:#fff5e4;container-type:inline-size;isolation:isolate;color:var(--wb-text);background:var(--wb-bg);font-family:inherit;font-size:14px;line-height:1.5;margin:20px 0 28px;min-width:0}
+[data-color-mode=dark] .erd-wb{--wb-accent:#8cbaff;--wb-muted:#abb8cc;--wb-line:#364253;--wb-tint:#182b47;--wb-bg:#141b27;--wb-text:#eef4ff;--wb-warn:#ffca87;--wb-amber:#392b1b;background:transparent}
+.erd-wb *{box-sizing:border-box}
+.erd-wb button{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;border:0;background:none;color:inherit;font:inherit;font-weight:600;padding:0;margin:0;text-align:left;letter-spacing:normal;text-transform:none}
+.erd-wb button:disabled{opacity:.5;cursor:default}
+.erd-wb button:focus-visible,.erd-wb input:focus,.erd-wb select:focus,.erd-wb .wb-lines:focus-visible{outline:2px solid var(--wb-accent);outline-offset:2px}
+.erd-wb svg{flex:none;display:block}
+.erd-wb .wb-top,.erd-wb .wb-ico,.erd-wb .wb-add,.erd-wb .wb-bar,.erd-wb .wb-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.erd-wb .wb-top{margin-bottom:12px;font-weight:700;font-size:16px}
+.erd-wb .wb-link{color:var(--wb-accent);font-size:13px}
+.erd-wb .wb-link:hover{text-decoration:underline}
+.erd-wb .wb-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.erd-wb .wb-opt{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;border:1px solid var(--wb-line);border-radius:12px;padding:14px;line-height:1.4;font-weight:650;min-width:0;transition:background .15s,border-color .15s}
+.erd-wb .wb-opt:hover{border-color:var(--wb-accent)}
+.erd-wb .wb-opt[aria-pressed=true]{background:var(--wb-tint);border-color:var(--wb-accent);box-shadow:inset 0 0 0 1px var(--wb-accent)}
+.erd-wb .wb-ico{margin-bottom:11px;color:var(--wb-accent)}
+.erd-wb .wb-radio{width:15px;height:15px;border:1px solid var(--wb-line);border-radius:50%}
+.erd-wb [aria-pressed=true] .wb-radio{border:5px solid var(--wb-accent)}
+.erd-wb .wb-desc,.erd-wb .wb-add{font-size:12px;font-weight:400;color:var(--wb-muted)}
+.erd-wb .wb-config{display:grid;gap:16px;padding:20px 0;grid-template-columns:minmax(0,1fr)}
+.erd-wb .wb-row{display:flex;gap:14px;align-items:flex-end}
+.erd-wb .wb-field{display:flex;flex:1;min-width:0;flex-direction:column;gap:6px;color:var(--wb-text);font-size:13px;font-weight:600;line-height:1.45;margin:0}
+.erd-wb .wb-field input,.erd-wb .wb-field select{display:block;border:1px solid var(--wb-line);border-radius:8px;background-color:var(--wb-bg);color:var(--wb-text);padding:8px 10px;min-width:0;width:100%;height:40px;margin:0;font-weight:400;font-family:inherit;font-size:14px;box-shadow:none}
+.erd-wb .wb-field input{font:13px ui-monospace,Menlo,monospace}
+.erd-wb .wb-remove{height:40px;width:28px;color:var(--wb-muted)}
+.erd-wb .wb-add{margin-top:-7px}
+.erd-wb .wb-note{display:flex;align-items:flex-start;gap:9px;padding:12px 14px;background:var(--wb-tint);border-radius:9px;font-size:13px;overflow-wrap:anywhere}
+.erd-wb .wb-note svg{color:var(--wb-accent);margin-top:1px}
+.erd-wb .wb-note[data-alert=true]{background:var(--wb-amber);color:var(--wb-warn)}
+.erd-wb .wb-note[data-alert=true] svg{color:inherit}
+.erd-wb .wb-code{background:#101a2b;color:#d9e7fb;border-radius:12px;overflow:hidden;border:1px solid #30415b}
+.erd-wb .wb-bar,.erd-wb .wb-actions{padding:12px 16px;background:#19263c;font-size:12px}
+.erd-wb .wb-bar{font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.erd-wb .wb-badge{color:#cae2ff;background:#2c4160;border-radius:6px;padding:3px 8px;font:600 12px system-ui}
+.erd-wb .wb-lines{padding:12px 16px;max-height:294px;overflow:auto;white-space:pre;font:12px/1.8 ui-monospace,Menlo,monospace;tab-size:2;scrollbar-color:#526887 #101a2b;color:#e4ebf8}
+.erd-wb .wb-num{display:inline-block;width:2em;margin-right:16px;text-align:right;color:#8ea3c1;user-select:none}
+.erd-wb .wb-key{color:#77d3fc}
+.erd-wb .wb-actions{justify-content:flex-end;gap:8px}
+.erd-wb .wb-actions span{margin-right:auto;color:#a3f0db}
+.erd-wb .wb-actions span:empty{display:none}
+.erd-wb .wb-actions button{border-radius:7px;padding:8px 11px;border:1px solid #536986;color:#fff;font:600 13px system-ui}
+.erd-wb .wb-actions .wb-primary{background:#2866de;border-color:#417cec}
+.erd-wb .wb-actions button:enabled:hover{filter:brightness(1.15);border-color:white}
+.erd-wb .wb-setup{margin-top:24px;font-size:14px}
+.erd-wb .wb-heading{font-size:18px;font-weight:700}
+.erd-wb .wb-setup ol{margin:12px 0;padding-left:22px}
+.erd-wb .wb-setup li{margin:7px 0;padding-left:3px;overflow-wrap:anywhere}
+.erd-wb .wb-setup code{white-space:normal;overflow-wrap:anywhere}
+@container (max-width:540px){
+.erd-wb .wb-options{grid-template-columns:minmax(0,1fr);gap:7px}
+.erd-wb .wb-opt{display:grid;grid-template-columns:28px 1fr;gap:0 8px;padding:10px 13px;position:relative}
+.erd-wb .wb-ico{grid-row:span 2;margin:0}
+.erd-wb .wb-radio{position:absolute;right:15px;top:calc(50% - 7px)}
+.erd-wb .wb-row{flex-direction:column;align-items:stretch;gap:10px;position:relative}
+.erd-wb .wb-remove{position:absolute;right:0;top:-6px;height:27px}
+.erd-wb .wb-actions{padding:10px;justify-content:center}
+.erd-wb .wb-actions span{width:100%}
+.erd-wb .wb-lines{padding:10px 6px}
+.erd-wb .wb-num{margin-right:8px}
+.erd-wb .wb-actions button{padding:8px}
+}
+`;
+  return <div className="erd-wb">
+    <style>{css}</style>
+    <div className="wb-top"><span>GitHub Actions</span><button type="button" className="wb-link" onClick={reset}>Reset fields</button></div>
+    <div className="wb-options" role="group" aria-label="Workflow templates">
+      {recipes.map((item,i) => <button key={item[3]} type="button" className="wb-opt" aria-label={item[0]} aria-pressed={i === index} onClick={() => { if (i !== index) { setIndex(i); setPublish(false); setNotice(""); } }}>
+        <span className="wb-ico">{icon(item[2],21)}<span className="wb-radio" /></span>
+        <span>{item[0]}</span><span className="wb-desc">{item[1]}</span>
+      </button>)}
+    </div>
+    <div className="wb-config">
+      <div className="wb-row">
+        {field(lint ? "Pull request base branch" : "GitHub branch", branch, setBranch)}
+        {!lint && field("ReadMe branch", target, setTarget)}
+      </div>
+      {api && files.map((f,i) => <div className="wb-row" key={i}>
+        {["OpenAPI file","Definition slug"].map((label,k) => field(label, f[k], v => setFiles(files.map((pair,j) => j === i ? pair.map((x,n) => n === k ? v : x) : pair))))}
+        {files.length > 1 && <button type="button" className="wb-remove" aria-label={"Remove file " + (i+1)} onClick={() => { setNotice(""); setFiles(files.filter((_,j) => j !== i)); }}>{icon("M5 5l14 14M5 19 19 5",15)}</button>}
+      </div>)}
+      {api && <div className="wb-add">{files.length < 8 && <button type="button" className="wb-link" onClick={() => { setNotice(""); setFiles([...files,["",""]]); }}>+ Add another spec</button>}<span>Use the slug from API Definitions.</span></div>}
+      {index === 1 && field("Guides folder", folder, setFolder)}
+      {!lint && <div className="wb-row">
+        <label className="wb-field">Run workflow<select value={manual ? "manual" : "push"} onChange={e => { setManual(e.target.value === "manual"); setNotice(""); }}><option value="push">On changes or manually</option><option value="manual">Manually only</option></select></label>
+        <label className="wb-field">Upload mode<select value={publish ? "publish" : "preview"} onChange={e => { setPublish(e.target.value === "publish"); setNotice(""); }}><option value="preview">Dry run only</option><option value="publish">Dry run, then publish</option></select></label>
+      </div>}
+      <div className="wb-note" data-alert={!!issue || publish} role="status">
+        {icon(issue || publish ? "M12 8v5m0 3v.2M2 20 12 3l10 17Z" : "M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20M7.5 12l3 3 6-6",18)}
+        <span>{issue || summary}</span>
+      </div>
+    </div>
+    <div className="wb-code">
+      <div className="wb-bar"><span>{path}</span><span className="wb-badge">{issue ? "Check inputs" : state}</span></div>
+      <div className="wb-lines" tabIndex={0} role="region" aria-label="Generated workflow YAML">
+        {issue ? "Fix the settings above to generate YAML." : lines.map((line,i) => {
+          const match = line.match(/^(\s*(?:- )?)([a-zA-Z_-]+:)(.*)$/);
+          return <div key={i}><span aria-hidden="true" className="wb-num">{i+1}</span>{match ? <>{match[1]}<span className="wb-key">{match[2]}</span>{match[3]}</> : line}</div>;
+        })}
+      </div>
+      <div className="wb-actions"><span role="status">{notice}</span>
+        <button type="button" disabled={!!issue} onClick={download}>{icon("M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",16)}Download</button>
+        <button type="button" className="wb-primary" disabled={!!issue} onClick={copy}>{icon("M9 9h12v12H9ZM15 6V3H3v12h3",16)}Copy YAML</button>
+      </div>
+    </div>
+    <div className="wb-setup">
+      <div className="wb-heading">Set up in GitHub</div>
+      <ol>
+        <li>{lint ? "Use the docs repository connected to ReadMe. Run this check from its root." : "Use a repository that pushes to ReadMe through the API. Avoid uploading content already managed by Git Connection."}</li>
+        {!lint && <li>In GitHub, open Settings → Secrets and variables → Actions. Save your ReadMe project key as <code>README_API_KEY</code>. Never paste a key into the file.</li>}
+        <li>Save the YAML as <code>{path}</code> and merge it into your default branch.</li>
+        <li>{lint ? "Open a pull request against the selected branch and look for the check in GitHub Actions." : "In Actions, choose Run workflow on the configured GitHub branch. Start with a dry run and review the logs before enabling publishing."}</li>
+      </ol>
+      <a href={"https://docs.readme.com/main/docs/" + (lint ? "cli" : api ? "github-actions-openapi-example" : "github-actions-docs-example")} target="_blank" rel="noreferrer">Read the setup guide ↗</a>
+    </div>
+  </div>;
+};
