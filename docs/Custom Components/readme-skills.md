@@ -1,6 +1,6 @@
 ---
 title: ReadMe Skills
-excerpt: Teach your AI assistant how to work with ReadMe. Add a skill or copy an example to try in your chat.
+excerpt: Use your AI assistant to draft pages, organize guides, and manage your ReadMe project.
 deprecated: false
 hidden: false
 icon: fad fa-sparkles

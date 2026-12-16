@@ -8,46 +8,43 @@ export const ReadMeSkills = () => {
     {
       id: "edit-page-content", title: "Write and edit pages", color: "#1261cc", night: "#79baff",
       path: "M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M9 15l1-4L19 2l3 3-9 9-4 1ZM16 5l3 3",
-      example: "Turn my release notes into a changelog draft. Show me a preview before publishing."
+      example: "Draft a ReadMe changelog entry from my release notes. Leave it unpublished."
     },
     {
       id: "manage-navigation", title: "Organize navigation", color: "#7041d3", night: "#c1a3ff",
       path: "M4 5v12q0 2 2 2h4M4 12h6M8 3h12v4H8zM10 10h10v4H10zM10 17h10v4H10z",
-      example: "Group my quickstart and authentication guides under Get Started. Show me the proposed sidebar."
+      example: "Show me how my ReadMe sidebar would look with Quickstart and Authentication under Get Started."
     },
     {
       id: "setup-project", title: "Start a project", color: "#037864", night: "#5ce0c0",
       path: "M4 16l-1 5 5-1M8 14l-3-3 2-3 5 0M10 16l3 3 3-2v-5M7 13C11 6 15 3 21 3c0 6-3 10-10 14ZM15 9h.01M16.5 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0",
-      example: "Help me set up a new ReadMe project with my logo, an API reference and a quickstart."
+      example: "Plan a new ReadMe project with my logo, a quickstart and an API reference. Ask before creating it."
     },
     {
       id: "update-project-settings", title: "Customize your site", color: "#ab5005", night: "#ffb874",
       path: "M3 6h3m5 0h10M3 12h11m5 0h2M3 18h5m5 0h8M6 6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M14 12a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M8 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0",
-      example: "Check my theme settings and explain how to let readers switch between light and dark mode."
+      example: "How can I let readers switch between light and dark mode on my ReadMe site?"
     },
     {
       id: "managing-readme-docs", title: "Find the right branch", color: "#b32d71", night: "#ff98c9",
       path: "M6 8v8m12-8c0 6-12 3-12 8M6 8a3 3 0 1 1 0-6 3 3 0 1 1 0 6M18 8a3 3 0 1 1 0-6 3 3 0 1 1 0 6M6 22a3 3 0 1 1 0-6 3 3 0 1 1 0 6",
-      example: "Which project and branch am I on? Check whether I should edit these docs in Git or ReadMe."
+      example: "Check my ReadMe project and branch. Should I edit these docs in Git or ReadMe?"
     },
     {
-      id: "mcp-auth", title: "Connect to ReadMe", color: "#057090", night: "#6bdbf8",
+      id: "mcp-auth", title: "Check your connection", color: "#057090", night: "#6bdbf8",
       path: "M8 3v5m8-5v5M5 8h14v3a7 7 0 0 1-14 0ZM12 18v4",
-      example: "Check whether my assistant can reach ReadMe and walk me through any missing sign-in steps."
+      example: "Check my ReadMe connection and help me sign in if needed."
     }
   ];
   const paths = {
-    plus: "M12 5v14M5 12h14", link: "M6 18 18 6M6 6h12v12", close: "M6 6l12 12M6 18 18 6",
+    link: "M6 18 18 6M6 6h12v12",
     copy: "M9 9h12v12H9zM15 5V3H3v12h2", check: "M4 12l5 5L20 6"
   };
   const icon = (path, size=16) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>;
-  const [skill, select] = useState(null);
   const [copied, setCopied] = useState("");
   const [manual, setManual] = useState("");
-  const dialog = useRef(null);
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
-  useEffect(() => { if (skill) dialog.current.showModal(); }, [skill]);
   const clear = () => {
     clearTimeout(timer.current);
     setManual("");
@@ -67,11 +64,14 @@ export const ReadMeSkills = () => {
     <textarea readOnly value={value} onFocus={e => e.target.select()} />
   </label>;
   const mark = item => <span className="rs-mark" style={{"--day":item.color, "--night":item.night}}>{icon(item.path,23)}</span>;
-  const example = item => "Use the ReadMe " + item.id + " skill. " + item.example + " Ask before making changes. If the skill is missing, tell me how to add it from https://github.com/readmeio/agent-plugins.";
-  const command = skill ? "npx skills add readmeio/agent-plugins --skill " + skill.id : "";
-  const setup = client => "Help me add the official ReadMe plugin in " + client + " so I can use the " + skill.id + " skill. Follow only the setup steps for my app at https://docs.readme.com/docs/readme-mcp-skills-setup.md. Skip anything already configured. Ask before installing or changing settings. Guide me through sign-in in the app, without asking for credentials in chat. Confirm the skill is available and stop without creating or editing any projects.";
-  const plugin = (name, href) => <a className="rs-app" href={href} target="_blank" rel="noopener noreferrer">{name}<span>Open plugin {icon(paths.link)}</span></a>;
-  const agent = name => <button type="button" className="rs-app" onClick={() => copy(name,setup(name))}>{name}<span>{copied === name ? "Copied" : "Copy setup prompt"} {icon(copied === name ? paths.check : paths.copy)}</span></button>;
+  const setup = client => "Help me connect the official ReadMe plugin to " + client + ". Follow the steps for this app at https://docs.readme.com/docs/readme-mcp-skills-setup.md and skip anything already configured. Ask before installing or changing settings. Guide me through sign-in in the app without asking for credentials in chat. Verify the connection without creating or editing projects.";
+  const plugin = (name, href) => <a className="rs-app" href={href} target="_blank" rel="noopener noreferrer">
+    {name}<span>Open plugin {icon(paths.link,14)}</span>
+  </a>;
+  const agent = name => <button type="button" className="rs-app" onClick={() => copy(name,setup(name))}>
+    {name}<span>{copied === name ? "Copied" : "Copy setup"} {icon(copied === name ? paths.check : paths.copy,14)}</span>
+  </button>;
+  const setupCopied = copied === "Claude" || copied === "Codex";
   const dark = "color-scheme:dark;--ink:#f2f5fa;--muted:#bac3ce;--line:#303843;--panel:#13181e;--soft:#1d252f;--blue:#7dd6ff;--tint:#153447;";
   return <div className="erd-skills">
     <style>{`
@@ -80,81 +80,62 @@ export const ReadMeSkills = () => {
 @media(prefers-color-scheme:dark){[data-color-mode="system"] .erd-skills{${dark}}}
 .erd-skills *{box-sizing:border-box}
 .erd-skills svg{flex:none;display:block}
-.erd-skills .rs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.erd-skills .rs-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:21px;display:flex;flex-direction:column;gap:16px;min-width:0;box-shadow:0 2px 4px #00000005}
-.erd-skills .rs-top,.erd-skills .rs-actions{display:flex;align-items:center;gap:13px}
+.erd-skills .rs-connect{padding:20px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(115deg,var(--tint),var(--soft));display:grid;grid-template-columns:1fr minmax(480px,58%);gap:16px;align-items:center}
+.erd-skills .rs-heading{font-size:19px;font-weight:650;letter-spacing:-.025em;line-height:1.35;color:var(--ink)}
+.erd-skills .rs-help{margin-top:4px;color:var(--muted);font-size:14px}
+.erd-skills .rs-apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.erd-skills button,.erd-skills a.rs-app{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;box-shadow:none;border:0;border-radius:10px;color:var(--ink);font:inherit;font-size:14px;font-weight:600;line-height:1.4;margin:0;padding:0;text-decoration:none;cursor:pointer}
+.erd-skills .rs-apps .rs-app{flex-direction:column;gap:3px;min-height:66px;background:var(--panel);border:1px solid var(--line);text-decoration:none}
+.erd-skills .rs-apps .rs-app:hover{border-color:var(--blue)}
+.erd-skills .rs-app span{display:flex;align-items:center;gap:4px;color:var(--blue);font-size:12px;font-weight:500}
+.erd-skills :is(button,a,textarea):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.erd-skills .rs-intro{margin:28px 0 14px}
+.erd-skills .rs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.erd-skills .rs-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px 19px 13px;display:flex;flex-direction:column;gap:13px;min-width:0}
+.erd-skills .rs-top{display:flex;align-items:center;gap:11px}
+.erd-skills .rs-mark{flex:none;display:grid;place-items:center;width:39px;height:39px;border-radius:12px;color:var(--day);background:color-mix(in srgb,currentColor 12%,transparent)}
 [data-color-mode="dark"] .erd-skills .rs-mark{color:var(--night)}
 @media(prefers-color-scheme:dark){[data-color-mode="system"] .erd-skills .rs-mark{color:var(--night)}}
-.erd-skills .rs-top>div{min-width:0}
-.erd-skills .rs-mark{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;color:var(--day);background:color-mix(in srgb,currentColor 12%,transparent)}
-.erd-skills .rs-title{font-size:17px;letter-spacing:-.025em;font-weight:650;line-height:1.35;color:var(--ink)}
-.erd-skills .rs-source{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font:12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;text-decoration:none}
-.erd-skills a.rs-source:hover{text-decoration:underline;color:var(--blue)}
+.erd-skills .rs-title{font-size:16px;letter-spacing:-.02em;font-weight:650;line-height:1.35;color:var(--ink)}
 .erd-skills .rs-example{font-size:14px;line-height:1.55;color:var(--muted);flex:1}
-.erd-skills button,.erd-skills a.rs-app{font:inherit;font-size:13px;line-height:1.4;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;appearance:none;color:var(--ink);background:transparent;border:0;box-shadow:none;padding:9px 12px;margin:0;border-radius:9px;text-decoration:none;cursor:pointer}
-.erd-skills button:hover,.erd-skills a.rs-app:hover{background:var(--soft)}
-.erd-skills :is(button,a,textarea):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.erd-skills .rs-add{background:var(--tint);color:var(--blue)}
-.erd-skills .rs-add:hover{background:color-mix(in srgb,var(--blue) 13%,var(--tint))}
-.erd-skills .rs-copy{color:var(--muted)}
-.erd-skills .rs-actions{gap:4px;flex-wrap:wrap}
+.erd-skills .rs-copy{align-self:flex-start;color:var(--blue);font-size:13px;margin-left:-9px;padding:9px}
+.erd-skills .rs-copy:hover{background:var(--tint)}
+.erd-skills .rs-manual{display:block;color:var(--muted);font-size:13px;grid-column:1/-1}
+.erd-skills .rs-manual textarea{display:block;width:100%;height:92px;font:inherit;padding:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .erd-skills .rs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.erd-skills .rs-dialog{padding:0;margin:auto;position:fixed;inset:0;width:min(455px,94vw);max-width:94vw;max-height:90dvh;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:19px;font:inherit;font-size:14px;line-height:1.55;box-shadow:0 18px 80px #0003;overscroll-behavior:contain}
-.erd-skills .rs-dialog::backdrop{background:rgba(8,15,25,.56);backdrop-filter:blur(3px)}
-.erd-skills .rs-inner{padding:24px}
-.erd-skills .rs-close{margin-left:auto;padding:8px}
-.erd-skills .rs-label{margin:22px 0 5px;color:var(--ink);font-size:15px;font-weight:650}
-.erd-skills .rs-apps{display:grid;margin-top:13px;gap:7px}
-.erd-skills .rs-apps .rs-app{width:100%;border:1px solid var(--line);justify-content:space-between;font-size:14px;padding:12px}
-.erd-skills .rs-app span{color:var(--blue);display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500}
-.erd-skills .rs-command{font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;text-align:left;color:var(--ink);background:var(--soft);width:100%;justify-content:space-between;gap:16px;margin-top:11px;overflow-wrap:anywhere}
-.erd-skills .rs-command:hover{box-shadow:inset 0 0 0 1px var(--blue)}
-.erd-skills .rs-dialog [role="status"]:not(:empty){margin-top:8px;color:var(--blue);font-size:13px}
-.erd-skills .rs-manual{display:block;color:var(--muted);font-size:13px}
-.erd-skills .rs-manual textarea{display:block;width:100%;height:95px;font:inherit;padding:8px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
-@container(max-width:675px){.erd-skills .rs-grid{grid-template-columns:1fr;gap:12px}.erd-skills .rs-card{padding:17px;gap:13px}}
-@media(max-width:480px){.erd-skills .rs-inner{padding:16px}.erd-skills .rs-actions button{padding:11px 9px}.erd-skills .rs-title{font-size:16px}.erd-skills .rs-dialog .rs-top{gap:8px}}
+@container(max-width:940px){.erd-skills .rs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container(max-width:805px){.erd-skills .rs-connect{grid-template-columns:1fr}}
+@container(max-width:590px){.erd-skills .rs-grid{grid-template-columns:1fr;gap:12px}.erd-skills .rs-card{padding:16px 16px 9px;gap:10px}.erd-skills .rs-copy{min-height:44px}.erd-skills .rs-connect{padding:16px;gap:12px}.erd-skills .rs-intro{margin-top:22px}}
+@container(max-width:458px){.erd-skills .rs-apps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `}</style>
+    <div className="rs-connect" role="group" aria-label="Connect ReadMe">
+      <div>
+        <div className="rs-heading" role="heading" aria-level="2">Connect ReadMe</div>
+        <div className="rs-help" role="status">{setupCopied ? "Paste the setup prompt into " + copied + " to continue." : "Install the plugin once for all six skills."}</div>
+      </div>
+      <div className="rs-apps">
+        {plugin("ChatGPT","https://chatgpt.com/plugins/plugin_asdk_app_6aa86f7661308191b3aa762342e6197e")}
+        {plugin("Cursor","https://cursor.com/marketplace/readme")}
+        {agent("Claude")}
+        {agent("Codex")}
+      </div>
+      {fallback("Claude",setup("Claude"))}
+      {fallback("Codex",setup("Codex"))}
+    </div>
+    <div className="rs-intro">
+      <div className="rs-heading" role="heading" aria-level="2">Try a prompt</div>
+      <div className="rs-help">Copy an example and paste it into your connected assistant.</div>
+    </div>
     <div className="rs-grid">
       {skills.map(item => <div key={item.id} className="rs-card" role="group" aria-label={item.title}>
-        <div className="rs-top">{mark(item)}
-          <div><div className="rs-title">{item.title}</div>
-            <a className="rs-source" href={"https://github.com/readmeio/agent-plugins/tree/main/skills/" + item.id} target="_blank" rel="noopener noreferrer" title="View this skill on GitHub">{item.id} {icon(paths.link,13)}</a>
-          </div>
-        </div>
+        <div className="rs-top">{mark(item)}<div className="rs-title">{item.title}</div></div>
         <div className="rs-example">“{item.example}”</div>
-        <div className="rs-actions">
-          <button type="button" className="rs-add" aria-haspopup="dialog" onClick={() => {clear(); select(item);}}>{icon(paths.plus)} Add skill</button>
-          <button type="button" className="rs-copy" onClick={() => copy(item.id,example(item))}>{icon(copied === item.id ? paths.check : paths.copy)} {copied === item.id ? "Copied" : "Copy prompt"}</button>
-        </div>
-        {fallback(item.id,example(item))}
+        <button type="button" className="rs-copy" aria-label={"Copy prompt for " + item.title} onClick={() => copy(item.id,item.example)}>
+          {icon(copied === item.id ? paths.check : paths.copy)} {copied === item.id ? "Copied" : "Copy prompt"}
+        </button>
+        {fallback(item.id,item.example)}
       </div>)}
     </div>
-    <div role="status" className="rs-sr">{copied && !skill ? "Prompt copied" : ""}</div>
-    <dialog className="rs-dialog" aria-label={skill ? "Add skill for " + skill.title : "Add skill"} ref={dialog} onClose={() => {clear(); select(null);}} onClick={e => {if (e.target === dialog.current) dialog.current.close();}}>
-      {skill && <div className="rs-inner">
-        <div className="rs-top">{mark(skill)}<div><div className="rs-title">{skill.title}</div><span className="rs-source">{skill.id}</span></div>
-          <button type="button" className="rs-close" aria-label="Close" onClick={() => dialog.current.close()}>{icon(paths.close,20)}</button>
-        </div>
-        <div className="rs-label">Add to your assistant</div>
-        <div>The ReadMe plugin includes all six skills. Open it in your app or paste a setup prompt into your chat.</div>
-        <div className="rs-apps">
-          {plugin("ChatGPT","https://chatgpt.com/plugins/plugin_asdk_app_6aa86f7661308191b3aa762342e6197e")}
-          {plugin("Cursor","https://cursor.com/marketplace/readme")}
-          {agent("Claude")}
-          {agent("Codex")}
-        </div>
-        {fallback("Claude",setup("Claude"))}
-        {fallback("Codex",setup("Codex"))}
-        <div role="status">{["Claude","Codex"].includes(copied) && "Paste the setup prompt into " + copied + " to continue."}</div>
-        <div className="rs-label">Just this skill?</div>
-        <div>Run in your project’s terminal and choose your agent. Connecting to ReadMe is a separate step.</div>
-        <button className="rs-command" type="button" onClick={() => copy("command",command)} aria-label="Copy install command">
-          <span>{command}</span>{icon(copied === "command" ? paths.check : paths.copy,18)}
-        </button>
-        <div role="status">{copied === "command" && "Install command copied."}</div>
-        {fallback("command",command)}
-      </div>}
-    </dialog>
+    <div role="status" className="rs-sr">{copied && !setupCopied ? "Prompt copied" : ""}</div>
   </div>;
 };
