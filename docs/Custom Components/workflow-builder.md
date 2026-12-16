@@ -1,6 +1,6 @@
 ---
-title: ReadMe Automations
-excerpt: Choose a task to get a GitHub workflow, a homepage snippet or a prompt for Claude.
+title: GitHub Actions for ReadMe
+excerpt: Choose a task, enter your repo details and download a workflow to run in GitHub.
 deprecated: false
 hidden: false
 icon: fad fa-code-branch
