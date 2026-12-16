@@ -56,11 +56,35 @@ export const WorkflowBuilder = () => {
     }
     go(2);
   };
+  // ReadMe remounts MDX when the reader switches themes. Keep a draft only
+  // during that handoff, in the current tab and for this exact guide URL.
+  const draft = useRef(null);
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("automation");
-    const i = recipes.findIndex(c=>c[3]===id);
-    if (i>=0) { setIndex(i); setStep(2); }
-    if (id==="custom") { setStep(3); setShowCustom(true); }
+    draft.current = {step,index,gitBranch,target,folder,files,publish,manual,langBranch,rootFolder,languageCodes,advanced,install,extra,showCustom};
+  });
+  useEffect(() => {
+    const page = window.location.href;
+    const key = Symbol.for("erdman.workflowBuilder.handoff");
+    const last = window[key];
+    if (last && last.page === page) {
+      const s = last.form;
+      delete window[key];
+      setStep(s.step); setIndex(s.index); setGitBranch(s.gitBranch); setTarget(s.target);
+      setFolder(s.folder); setFiles(s.files); setPublish(s.publish); setManual(s.manual);
+      setLangBranch(s.langBranch); setRootFolder(s.rootFolder); setLanguageCodes(s.languageCodes);
+      setAdvanced(s.advanced); setInstall(s.install); setExtra(s.extra); setShowCustom(s.showCustom);
+    } else {
+      const id = new URLSearchParams(window.location.search).get("automation");
+      const i = recipes.findIndex(c=>c[3]===id);
+      if (i>=0) { setIndex(i); setStep(2); }
+      if (id==="custom") { setStep(3); setShowCustom(true); }
+    }
+    return () => {
+      if (window.location.href !== page || !draft.current) return;
+      const record = {page,form:draft.current};
+      window[key] = record;
+      window.setTimeout(()=>{if (window[key]===record) delete window[key];},1500);
+    };
   },[]);
   const pairs = languageCodes.split(",").map(x=>x.split("=").map(v=>v.trim()));
   const languages = pairs.map(pair=>[pair[0],branch+"-"+(pair[1] || pair[0])]);
