@@ -8,32 +8,32 @@ export const ReadMeSkills = () => {
     {
       id: "edit-page-content", title: "Write and edit pages", color: "#1261cc", night: "#79baff",
       path: "M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M9 15l1-4L19 2l3 3-9 9-4 1ZM16 5l3 3",
-      example: "Draft a ReadMe changelog entry from my release notes. Leave it unpublished."
+      example: "Ask me for my release notes, then draft a ReadMe changelog entry here in chat. Don’t post it."
     },
     {
       id: "manage-navigation", title: "Organize navigation", color: "#7041d3", night: "#c1a3ff",
       path: "M4 5v12q0 2 2 2h4M4 12h6M8 3h12v4H8zM10 10h10v4H10zM10 17h10v4H10z",
-      example: "Show me how my ReadMe sidebar would look with Quickstart and Authentication under Get Started."
+      example: "Use my ReadMe guide titles to suggest a simpler sidebar. Show an outline here without moving any pages."
     },
     {
       id: "setup-project", title: "Start a project", color: "#037864", night: "#5ce0c0",
       path: "M4 16l-1 5 5-1M8 14l-3-3 2-3 5 0M10 16l3 3 3-2v-5M7 13C11 6 15 3 21 3c0 6-3 10-10 14ZM15 9h.01M16.5 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0",
-      example: "Plan a new ReadMe project with my logo, a quickstart and an API reference. Ask before creating it."
+      example: "What should I gather for a new ReadMe project with a logo, quickstart and API reference? Give me a checklist only."
     },
     {
       id: "update-project-settings", title: "Customize your site", color: "#ab5005", night: "#ffb874",
       path: "M3 6h3m5 0h10M3 12h11m5 0h2M3 18h5m5 0h8M6 6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M14 12a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M8 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0",
-      example: "How can I let readers switch between light and dark mode on my ReadMe site?"
+      example: "Check my ReadMe color mode. How can I make it follow each reader’s system settings? Don’t change it."
     },
     {
       id: "managing-readme-docs", title: "Find the right branch", color: "#b32d71", night: "#ff98c9",
       path: "M6 8v8m12-8c0 6-12 3-12 8M6 8a3 3 0 1 1 0-6 3 3 0 1 1 0 6M18 8a3 3 0 1 1 0-6 3 3 0 1 1 0 6M6 22a3 3 0 1 1 0-6 3 3 0 1 1 0 6",
-      example: "Check my ReadMe project and branch. Should I edit these docs in Git or ReadMe?"
+      example: "Which branch is stable in my ReadMe project? Is the project connected to a Git repository?"
     },
     {
       id: "mcp-auth", title: "Check your connection", color: "#057090", night: "#6bdbf8",
       path: "M8 3v5m8-5v5M5 8h14v3a7 7 0 0 1-14 0ZM12 18v4",
-      example: "Check my ReadMe connection and help me sign in if needed."
+      example: "Check whether you can read my ReadMe project name. If I need to sign in, guide me through it in the app."
     }
   ];
   const paths = {
@@ -43,6 +43,7 @@ export const ReadMeSkills = () => {
   const icon = (path, size=16) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>;
   const [copied, setCopied] = useState("");
   const [manual, setManual] = useState("");
+  const [claudeOpened, setClaudeOpened] = useState(false);
   const timer = useRef(null);
   useEffect(() => () => clearTimeout(timer.current), []);
   const clear = () => {
@@ -64,14 +65,11 @@ export const ReadMeSkills = () => {
     <textarea readOnly value={value} onFocus={e => e.target.select()} />
   </label>;
   const mark = item => <span className="rs-mark" style={{"--day":item.color, "--night":item.night}}>{icon(item.path,23)}</span>;
-  const setup = client => "Help me connect the official ReadMe plugin to " + client + ". Follow the steps for this app at https://docs.readme.com/docs/readme-mcp-skills-setup.md and skip anything already configured. Ask before installing or changing settings. Guide me through sign-in in the app without asking for credentials in chat. Verify the connection without creating or editing projects.";
+  const claudeSetup = "Walk me through connecting the official ReadMe plugin in Claude Chat. Use the Claude Chat instructions at https://docs.readme.com/docs/readme-mcp-skills-setup.md and the marketplace https://github.com/readmeio/agent-plugins. Skip steps already done. Guide me through sign-in in the app without asking for credentials in chat. Help me verify access without changing any projects.";
+  const codexSetup = "Help me connect the official ReadMe plugin to Codex. Follow the steps for this app at https://docs.readme.com/docs/readme-mcp-skills-setup.md and skip anything already configured. Ask before installing or changing settings. Guide me through sign-in in the app without asking for credentials in chat. Verify the connection without creating or editing projects.";
   const plugin = (name, href) => <a className="rs-app" href={href} target="_blank" rel="noopener noreferrer">
     {name}<span>Open plugin {icon(paths.link,14)}</span>
   </a>;
-  const agent = name => <button type="button" className="rs-app" onClick={() => copy(name,setup(name))}>
-    {name}<span>{copied === name ? "Copied" : "Copy setup"} {icon(copied === name ? paths.check : paths.copy,14)}</span>
-  </button>;
-  const setupCopied = copied === "Claude" || copied === "Codex";
   const dark = "color-scheme:dark;--ink:#f2f5fa;--muted:#bac3ce;--line:#303843;--panel:#13181e;--soft:#1d252f;--blue:#7dd6ff;--tint:#153447;";
   return <div className="erd-skills">
     <style>{`
@@ -100,6 +98,8 @@ export const ReadMeSkills = () => {
 .erd-skills .rs-example{font-size:14px;line-height:1.55;color:var(--muted);flex:1}
 .erd-skills .rs-copy{align-self:flex-start;color:var(--blue);font-size:13px;margin-left:-9px;padding:9px}
 .erd-skills .rs-copy:hover{background:var(--tint)}
+.erd-skills .rs-retry{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.erd-skills .rs-retry button{font-size:inherit;color:var(--blue);text-decoration:underline;padding:4px}
 .erd-skills .rs-manual{display:block;color:var(--muted);font-size:13px;grid-column:1/-1}
 .erd-skills .rs-manual textarea{display:block;width:100%;height:92px;font:inherit;padding:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
 .erd-skills .rs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -111,20 +111,25 @@ export const ReadMeSkills = () => {
     <div className="rs-connect" role="group" aria-label="Connect ReadMe">
       <div>
         <div className="rs-heading" role="heading" aria-level="2">Connect ReadMe</div>
-        <div className="rs-help" role="status">{setupCopied ? "Paste the setup prompt into " + copied + " to continue." : "Install the plugin once for all six skills."}</div>
+        <div className="rs-help" role="status">{copied === "Codex" ? "Paste the setup prompt into Codex to continue." : "Install the plugin once for all six skills."}</div>
       </div>
       <div className="rs-apps">
         {plugin("ChatGPT","https://chatgpt.com/plugins/plugin_asdk_app_6aa86f7661308191b3aa762342e6197e")}
         {plugin("Cursor","https://cursor.com/marketplace/readme")}
-        {agent("Claude")}
-        {agent("Codex")}
+        <a className="rs-app" href={"https://claude.ai/new?q=" + encodeURIComponent(claudeSetup)} target="_blank" rel="noopener noreferrer" onClick={() => {clear(); setClaudeOpened(true);}}>
+          Open in Claude<span>Setup prompt {icon(paths.link,14)}</span>
+        </a>
+        <button type="button" className="rs-app" onClick={() => copy("Codex",codexSetup)}>
+          Codex<span>{copied === "Codex" ? "Copied" : "Copy setup"} {icon(copied === "Codex" ? paths.check : paths.copy,14)}</span>
+        </button>
       </div>
-      {fallback("Claude",setup("Claude"))}
-      {fallback("Codex",setup("Codex"))}
+      {claudeOpened && <div className="rs-retry">Claude opened a blank chat? <button type="button" onClick={() => copy("Claude",claudeSetup)}>{copied === "Claude" ? "Copied" : "Copy the setup prompt"}</button></div>}
+      {fallback("Claude",claudeSetup)}
+      {fallback("Codex",codexSetup)}
     </div>
     <div className="rs-intro">
       <div className="rs-heading" role="heading" aria-level="2">Try a prompt</div>
-      <div className="rs-help">Copy an example and paste it into your connected assistant.</div>
+      <div className="rs-help">Paste a prompt into your assistant. It may ask you to sign in or choose a ReadMe project.</div>
     </div>
     <div className="rs-grid">
       {skills.map(item => <div key={item.id} className="rs-card" role="group" aria-label={item.title}>
@@ -136,6 +141,6 @@ export const ReadMeSkills = () => {
         {fallback(item.id,item.example)}
       </div>)}
     </div>
-    <div role="status" className="rs-sr">{copied && !setupCopied ? "Prompt copied" : ""}</div>
+    <div role="status" className="rs-sr">{copied && copied !== "Codex" ? "Prompt copied" : ""}</div>
   </div>;
 };
