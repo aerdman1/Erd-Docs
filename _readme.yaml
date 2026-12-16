@@ -1,0 +1,31 @@
+navigation:
+  - kind: home
+    name: Home
+    icon: far fa-house
+  - kind: guide
+    directory: docs
+    name: Guides
+    icon: far fa-book-open
+  - kind: recipes
+    directory: recipes
+    name: Recipes
+    icon: far fa-flask
+  - kind: reference
+    directory: reference
+    name: API
+    icon: far fa-code-simple
+  - kind: changelog
+    name: Changelog
+    icon: far fa-bullhorn
+  - kind: discuss
+    name: Discussions
+    icon: far fa-comments
+  - kind: url
+    url: /docs/all-components
+    name: Components
+  - kind: url
+    url: /docs/mcp-landing
+    name: AI & MCP
+  - kind: custom_pages
+    slug: status
+    name: Status
