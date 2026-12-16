@@ -203,9 +203,17 @@ export const WorkflowBuilder = () => {
     "Our synced docs live in a subfolder. Run the checks from there.",
     "Our French categories have translated names. Map those folders before comparing files."
   ];
+  const darkPalette = `
+    color-scheme: dark;
+    --wb-accent:#8cbaff;--wb-muted:#abb8cc;--wb-line:#364253;--wb-tint:#182b47;
+    --wb-bg:#141b27;--wb-text:#eef4ff;--wb-warn:#ffca87;--wb-amber:#392b1b;
+  `;
   const css = `
-.erd-wb{--wb-accent:#2461d9;--wb-muted:#536174;--wb-line:#dce2ec;--wb-tint:#f0f6ff;--wb-bg:#fff;--wb-text:#1d283b;--wb-warn:#944900;--wb-amber:#fff5e4;container-type:inline-size;isolation:isolate;color:var(--wb-text);background:var(--wb-bg);font-family:inherit;font-size:14px;line-height:1.5;margin:20px 0 28px;min-width:0}
-[data-color-mode=dark] .erd-wb{--wb-accent:#8cbaff;--wb-muted:#abb8cc;--wb-line:#364253;--wb-tint:#182b47;--wb-bg:#141b27;--wb-text:#eef4ff;--wb-warn:#ffca87;--wb-amber:#392b1b;background:transparent}
+.erd-wb{color-scheme:light;--wb-accent:#2461d9;--wb-muted:#536174;--wb-line:#dce2ec;--wb-tint:#f0f6ff;--wb-bg:#fff;--wb-text:#1d283b;--wb-warn:#944900;--wb-amber:#fff5e4;container-type:inline-size;isolation:isolate;color:var(--wb-text);background:transparent;font-family:inherit;font-size:14px;line-height:1.5;margin:20px 0 28px;min-width:0}
+[data-color-mode="dark"] .erd-wb { ${darkPalette} }
+@media (prefers-color-scheme: dark) {
+  [data-color-mode="system"] .erd-wb { ${darkPalette} }
+}
 .erd-wb *{box-sizing:border-box}
 .erd-wb button{display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;border:0;background:none;color:inherit;font:inherit;font-weight:600;padding:0;margin:0;text-align:left;letter-spacing:normal;text-transform:none}
 .erd-wb button:disabled{opacity:.5;cursor:default}
