@@ -6,41 +6,95 @@ import React, { useRef, useState, useEffect } from "react";
 export const ReadMeSkills = () => {
   const skills = [
     {
-      id: "edit-page-content", title: "Write and edit pages", color: "#1261cc", night: "#79baff",
+      id: "edit-page-content", color: "#1261cc", night: "#79baff",
       path: "M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7M9 15l1-4L19 2l3 3-9 9-4 1ZM16 5l3 3",
-      example: "Ask me for my release notes, then draft a ReadMe changelog entry here in chat. Don’t post it."
+      prompts: [
+        { key: "draft-changelog", title: "Draft a changelog entry", text: "Ask me for my release notes, then draft a ReadMe changelog entry here in chat. Don’t post it." },
+        { key: "rewrite-guide", title: "Simplify a guide", text: "Ask which ReadMe guide to review. Rewrite the intro here in plain language. Keep the technical details." },
+        { key: "add-example", title: "Explain an API call", text: "Ask for a sample API call and response. Draft a ReadMe section explaining both here in chat." },
+        { key: "troubleshooting", title: "Turn a fix into a guide", text: "Ask for a support issue and fix with customer details removed. Draft a ReadMe guide here in chat." }
+      ]
     },
     {
-      id: "manage-navigation", title: "Organize navigation", color: "#7041d3", night: "#c1a3ff",
+      id: "manage-navigation", color: "#7041d3", night: "#c1a3ff",
       path: "M4 5v12q0 2 2 2h4M4 12h6M8 3h12v4H8zM10 10h10v4H10zM10 17h10v4H10z",
-      example: "Use my ReadMe guide titles to suggest a simpler sidebar. Show an outline here without moving any pages."
+      prompts: [
+        { key: "simplify-sidebar", title: "Clean up my sidebar", text: "Suggest a simpler ReadMe sidebar using my guide titles. Show a before and after without moving pages." },
+        { key: "first-steps", title: "Help new readers start", text: "Which three ReadMe guides should a new developer read first? List the titles here and explain the order." },
+        { key: "clear-titles", title: "Clarify page titles", text: "Find vague titles in my ReadMe sidebar. Suggest better names here without editing the pages." },
+        { key: "group-guides", title: "Group related guides", text: "Group my ReadMe guides by topic. Sketch a new sidebar here using existing titles. Don’t move pages." }
+      ]
     },
     {
-      id: "setup-project", title: "Start a project", color: "#037864", night: "#5ce0c0",
+      id: "setup-project", color: "#037864", night: "#5ce0c0",
       path: "M4 16l-1 5 5-1M8 14l-3-3 2-3 5 0M10 16l3 3 3-2v-5M7 13C11 6 15 3 21 3c0 6-3 10-10 14ZM15 9h.01M16.5 9a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0",
-      example: "What should I gather for a new ReadMe project with a logo, quickstart and API reference? Give me a checklist only."
+      prompts: [
+        { key: "plan-project", title: "Plan my developer hub", text: "What do I need for a ReadMe project with a logo, quickstart and API reference? Give me a checklist only." },
+        { key: "plan-quickstart", title: "Plan a first API call", text: "Ask how my API works. Outline a ReadMe quickstart from sign-up to first successful request. Plan only." },
+        { key: "plan-migration", title: "Plan a docs migration", text: "Ask where my docs live. Suggest what to bring into ReadMe first and what can wait. Don’t import anything." },
+        { key: "launch-checklist", title: "Prepare for launch", text: "Ask who my new ReadMe site is for. Draft a launch checklist for content, branding and access in chat." }
+      ]
     },
     {
-      id: "update-project-settings", title: "Customize your site", color: "#ab5005", night: "#ffb874",
+      id: "update-project-settings", color: "#ab5005", night: "#ffb874",
       path: "M3 6h3m5 0h10M3 12h11m5 0h2M3 18h5m5 0h8M6 6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M14 12a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M8 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0",
-      example: "Check my ReadMe color mode. How can I make it follow each reader’s system settings? Don’t change it."
+      prompts: [
+        { key: "review-branding", title: "Review my branding", text: "Check my ReadMe logo and brand colors in light and dark mode. List missing settings without editing them." },
+        { key: "color-mode", title: "Set up dark mode", text: "How can my ReadMe site follow each reader’s light or dark mode? Review my settings without changing them." },
+        { key: "check-links", title: "Review link colors", text: "List my ReadMe link colors for light and dark mode. Flag any defaults you can identify. No edits." },
+        { key: "check-logo", title: "Check my site icons", text: "Which logos and favicon are set on my ReadMe site? List what’s missing without changing anything." }
+      ]
     },
     {
-      id: "managing-readme-docs", title: "Find the right branch", color: "#b32d71", night: "#ff98c9",
+      id: "managing-readme-docs", color: "#b32d71", night: "#ff98c9",
       path: "M6 8v8m12-8c0 6-12 3-12 8M6 8a3 3 0 1 1 0-6 3 3 0 1 1 0 6M18 8a3 3 0 1 1 0-6 3 3 0 1 1 0 6M6 22a3 3 0 1 1 0-6 3 3 0 1 1 0 6",
-      example: "Which branch is stable in my ReadMe project? Is the project connected to a Git repository?"
+      prompts: [
+        { key: "safe-edits", title: "Plan a safe docs edit", text: "Check my stable ReadMe branch and Git connection. How can I preview edits safely? Give me a plan only." },
+        { key: "find-branch", title: "Find the stable version", text: "List my ReadMe versions. Which one do readers see by default? Don’t change anything." },
+        { key: "git-or-readme", title: "Choose where to edit", text: "Is my ReadMe project connected to Git? Explain where to edit a guide without making changes." },
+        { key: "plan-review", title: "Plan a branch review", text: "Ask which ReadMe version I’m updating. Outline how to get a branch review. Don’t create a branch." }
+      ]
     },
     {
-      id: "mcp-auth", title: "Check your connection", color: "#057090", night: "#6bdbf8",
+      id: "mcp-auth", color: "#057090", night: "#6bdbf8",
       path: "M8 3v5m8-5v5M5 8h14v3a7 7 0 0 1-14 0ZM12 18v4",
-      example: "Check whether you can read my ReadMe project name. If I need to sign in, guide me through it in the app."
+      prompts: [
+        { key: "check-connection", title: "Check my connection", text: "Check whether you can read my ReadMe project name. If I need to sign in, guide me through it in the app." },
+        { key: "confirm-project", title: "Verify project access", text: "Ask which ReadMe project I want to use. Check if you can read its name and flag any mismatch." },
+        { key: "trouble-signing-in", title: "Troubleshoot sign-in", text: "Ask for my ReadMe error without secrets. How can I tell a sign-in issue from a permissions issue?" },
+        { key: "check-tools", title: "Check my setup", text: "List the ReadMe skills and tools you can see. Explain how to connect any missing tools. Don’t install them." }
+      ]
     }
   ];
   const paths = {
+    next: "M21 4v6h-6M3 20v-6h6M4 9a8.5 8.5 0 0 1 14-3l3 4m-18 4 3 4a8.5 8.5 0 0 0 14-3",
+    share: "M9 15l6-6m-5-2 2.5-2.5a5 5 0 0 1 7 7L17 14m-3 3-2.5 2.5a5 5 0 0 1-7-7L7 10",
     link: "M6 18 18 6M6 6h12v12",
     copy: "M9 9h12v12H9zM15 5V3H3v12h2", check: "M4 12l5 5L20 6"
   };
   const icon = (path, size=16) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path} /></svg>;
+  const [choices, setChoices] = useState({});
+  const [shared, setShared] = useState("");
+  const grid = useRef(null);
+  useEffect(() => {
+    const key = new URLSearchParams(window.location.search).get("prompt");
+    const group = key && skills.find(item => item.prompts.some(prompt => prompt.key === key));
+    if (!group) return;
+    setChoices({ [group.id]: group.prompts.findIndex(prompt => prompt.key === key) });
+    setShared(key);
+    const scroll = setTimeout(() => {
+      const card = grid.current && grid.current.querySelector('[data-shared="true"]');
+      if (card) card.scrollIntoView({block: "center"});
+    }, 280);
+    return () => clearTimeout(scroll);
+  }, []);
+  const promptLink = key => {
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.hash = "";
+    url.searchParams.set("prompt",key);
+    return url.href;
+  };
   const [copied, setCopied] = useState("");
   const [manual, setManual] = useState("");
   const [claudeOpened, setClaudeOpened] = useState(false);
@@ -67,8 +121,43 @@ export const ReadMeSkills = () => {
   const mark = item => <span className="rs-mark" style={{"--day":item.color, "--night":item.night}}>{icon(item.path,23)}</span>;
   const claudeSetup = "Walk me through connecting the official ReadMe plugin in Claude Chat. Use the Claude Chat instructions at https://docs.readme.com/docs/readme-mcp-skills-setup.md and the marketplace https://github.com/readmeio/agent-plugins. Skip steps already done. Guide me through sign-in in the app without asking for credentials in chat. Help me verify access without changing any projects.";
   const codexSetup = "Help me connect the official ReadMe plugin to Codex. Follow the steps for this app at https://docs.readme.com/docs/readme-mcp-skills-setup.md and skip anything already configured. Ask before installing or changing settings. Guide me through sign-in in the app without asking for credentials in chat. Verify the connection without creating or editing projects.";
+  // ChatGPT, Cursor and Claude use the same marks as the ReadMe dashboard.
+  /* Codex icon from https://github.com/lobehub/lobe-icons
+   * MIT License
+   *
+   * Copyright (c) 2023 LobeHub
+   *
+   * Permission is hereby granted, free of charge, to any person obtaining a copy
+   * of this software and associated documentation files (the "Software"), to deal
+   * in the Software without restriction, including without limitation the rights
+   * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   * copies of the Software, and to permit persons to whom the Software is
+   * furnished to do so, subject to the following conditions:
+   *
+   * The above copyright notice and this permission notice shall be included in all
+   * copies or substantial portions of the Software.
+   *
+   * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   * SOFTWARE.
+   */
+  const logos = {
+    ChatGPT: ["0 0 24 24", "M22.2819 9.82108C22.5503 9.01295 22.6431 8.15687 22.5542 7.31001C22.4652 6.46315 22.1966 5.64502 21.7662 4.91028C21.1282 3.7997 20.154 2.92043 18.984 2.39923C17.8141 1.87804 16.5088 1.74184 15.2564 2.01028C14.5449 1.21884 13.6377 0.628547 12.6259 0.298687C11.6141 -0.0311717 10.5333 -0.088985 9.49202 0.131054C8.45078 0.351093 7.48577 0.841237 6.69391 1.55226C5.90204 2.26328 5.31121 3.17015 4.98074 4.18178C4.14641 4.35286 3.3582 4.70006 2.6688 5.20017C1.97939 5.70027 1.40467 6.34177 0.983043 7.08178C0.338078 8.1905 0.0624244 9.47561 0.195934 10.7513C0.329444 12.027 0.865199 13.2272 1.72574 14.1784C1.45641 14.9861 1.36267 15.842 1.45079 16.6889C1.53892 17.5358 1.80688 18.3541 2.23674 19.0891C2.87558 20.2001 3.85066 21.0795 5.02145 21.6007C6.19224 22.1219 7.49828 22.2579 8.75134 21.9892C9.31661 22.6257 10.0112 23.1344 10.7887 23.4811C11.5661 23.8279 12.4087 24.0048 13.2599 24C14.5436 24.0012 15.7944 23.5944 16.8318 22.8385C17.8692 22.0825 18.6396 21.0165 19.0317 19.7942C19.866 19.6228 20.6541 19.2755 21.3434 18.7754C22.0328 18.2753 22.6076 17.6339 23.0294 16.8941C23.6668 15.787 23.9377 14.5067 23.8034 13.2363C23.6692 11.966 23.1366 10.7705 22.2819 9.82108ZM13.2599 22.4292C12.2087 22.4308 11.1903 22.0624 10.3835 21.3884L10.5254 21.308L15.3037 18.5498C15.4227 18.48 15.5214 18.3805 15.5903 18.2611C15.6591 18.1416 15.6957 18.0063 15.6964 17.8685V11.1316L17.7164 12.3002C17.7264 12.3052 17.7351 12.3126 17.7417 12.3216C17.7483 12.3307 17.7527 12.3411 17.7544 12.3522V17.9348C17.7519 19.126 17.2776 20.2677 16.4352 21.11C15.5929 21.9523 14.4512 22.4267 13.2599 22.4292ZM3.59924 18.3038C3.07202 17.3934 2.88272 16.3263 3.06464 15.2901L3.20664 15.3753L7.98964 18.1335C8.10799 18.2029 8.24273 18.2395 8.37994 18.2395C8.51716 18.2395 8.6519 18.2029 8.77024 18.1335L14.613 14.765V17.0974C14.6125 17.1095 14.6092 17.1213 14.6035 17.1319C14.5977 17.1426 14.5896 17.1518 14.5798 17.1589L9.74004 19.9502C8.70717 20.5452 7.48039 20.706 6.32905 20.3973C5.17772 20.0886 4.19593 19.3357 3.59924 18.3038ZM2.34084 7.89558C2.87173 6.97934 3.70968 6.2805 4.70634 5.92278V11.6C4.70454 11.7371 4.73959 11.8723 4.80782 11.9912C4.87605 12.1102 4.97496 12.2087 5.09424 12.2765L10.9086 15.6308L8.88854 16.7993C8.87761 16.8051 8.86542 16.8081 8.85304 16.8081C8.84067 16.8081 8.82848 16.8051 8.81754 16.7993L3.98724 14.0128C2.95631 13.4152 2.20419 12.4334 1.89561 11.2825C1.58703 10.1315 1.74712 8.90514 2.34084 7.87198V7.89558ZM18.9371 11.7514L13.1038 8.36398L15.1192 7.19998C15.1302 7.19417 15.1424 7.19114 15.1547 7.19114C15.1671 7.19114 15.1793 7.19417 15.1902 7.19998L20.0205 9.99127C20.7591 10.4174 21.3612 11.0449 21.7565 11.8004C22.1518 12.5559 22.3241 13.4083 22.2531 14.258C22.1822 15.1077 21.871 15.9197 21.3559 16.5992C20.8408 17.2787 20.143 17.7977 19.344 18.0955V12.4183C19.3399 12.2814 19.3001 12.1479 19.2288 12.0309C19.1574 11.914 19.057 11.8177 18.9371 11.7514ZM20.9478 8.72828L20.8058 8.64307L16.0323 5.86128C15.9133 5.7914 15.7777 5.75456 15.6396 5.75456C15.5016 5.75456 15.366 5.7914 15.2469 5.86128L9.40904 9.22968V6.89738C9.4078 6.88552 9.40978 6.87354 9.41478 6.86272C9.41978 6.85189 9.42761 6.84262 9.43744 6.83588L14.2677 4.04928C15.0081 3.62279 15.8545 3.41591 16.7081 3.45283C17.5616 3.48975 18.3871 3.76895 19.0878 4.25776C19.7885 4.74657 20.3356 5.42479 20.665 6.21311C20.9944 7.00142 21.0925 7.86723 20.9479 8.70928L20.9478 8.72828ZM8.30654 12.863L6.28654 11.6992C6.27644 11.6931 6.26779 11.6849 6.26123 11.6751C6.25466 11.6653 6.25033 11.6541 6.24854 11.6425V6.07418C6.24966 5.21995 6.49393 4.38369 6.9528 3.66317C7.41166 2.94266 8.06617 2.36766 8.83978 2.00541C9.6134 1.64317 10.4742 1.50864 11.3214 1.61755C12.1687 1.72647 12.9674 2.07434 13.6242 2.62048L13.4822 2.70098L8.70404 5.45898C8.58512 5.52872 8.48638 5.62821 8.41753 5.74766C8.34868 5.8671 8.31209 6.00241 8.31134 6.14028L8.30654 12.863ZM9.40414 10.4976L12.0061 8.99778L14.613 10.4976V13.497L12.0156 14.9967L9.40894 13.497L9.40414 10.4976Z"],
+    Cursor: ["0 0 466.73 532.09", "M457.43,125.94L244.42,2.96c-6.84-3.95-15.28-3.95-22.12,0L9.3,125.94c-5.75,3.32-9.3,9.46-9.3,16.11v247.99c0,6.65,3.55,12.79,9.3,16.11l213.01,122.98c6.84,3.95,15.28,3.95,22.12,0l213.01-122.98c5.75-3.32,9.3-9.46,9.3-16.11v-247.99c0-6.65-3.55-12.79-9.3-16.11h-.01ZM444.05,151.99l-205.63,356.16c-1.39,2.4-5.06,1.42-5.06-1.36v-233.21c0-4.66-2.49-8.97-6.53-11.31L24.87,145.67c-2.4-1.39-1.42-5.06,1.36-5.06h411.26c5.84,0,9.49,6.33,6.57,11.39h-.01Z"],
+    Claude: ["0 0 24 24", "M4.70886 15.9555L9.42987 13.3084L9.50886 13.0777L9.42987 12.9502H9.19899L8.40911 12.9016L5.71139 12.8287L3.37215 12.7316L1.10582 12.6102L0.534684 12.4887L0 11.7845L0.0546835 11.4323L0.534684 11.1106L1.22127 11.1713L2.74025 11.2745L5.01873 11.4323L6.67139 11.5295L9.12 11.7845H9.50886L9.56354 11.6266L9.42987 11.5295L9.32658 11.4323L6.96911 9.83557L4.41721 8.14774L3.08051 7.17632L2.35747 6.68454L1.99291 6.22312L1.83494 5.21528L2.49114 4.49279L3.37215 4.5535L3.59696 4.61422L4.49013 5.30028L6.39797 6.77561L8.88911 8.60916L9.25367 8.91273L9.39949 8.80951L9.41772 8.73666L9.25367 8.46345L7.89873 6.0167L6.45266 3.52745L5.80861 2.49532L5.63848 1.87604C5.57772 1.62105 5.53519 1.40855 5.53519 1.14748L6.28253 0.133569L6.6957 0L7.69215 0.133569L8.11139 0.49785L8.73114 1.91247L9.73367 4.14065L11.2891 7.17025L11.7448 8.06881L11.9878 8.90058L12.079 9.15558H12.237V9.00987L12.3646 7.30382L12.6015 5.20921L12.8324 2.51353L12.9114 1.75462L13.2881 0.843916L14.0354 0.352138L14.6187 0.631419L15.0987 1.31748L15.0319 1.76069L14.7463 3.61245L14.1873 6.51455L13.8228 8.45737H14.0354L14.2785 8.21452L15.2628 6.90918L16.9154 4.84493L17.6446 4.0253L18.4952 3.12067L19.042 2.6896H20.0749L20.8344 3.81887L20.4942 4.98457L19.4309 6.33241L18.5499 7.47382L17.2861 9.17379L16.4962 10.5338L16.5691 10.6431L16.7575 10.6248L19.6132 10.0177L21.1565 9.73843L22.9975 9.42272L23.8299 9.81128L23.921 10.2059L23.5929 11.0134L21.6243 11.4991L19.3154 11.9605L15.8765 12.7741L15.8339 12.8045L15.8825 12.8652L17.4319 13.0109L18.0942 13.0473H19.7165L22.7362 13.2719L23.5261 13.7941L24 14.4316L23.921 14.9173L22.7058 15.5366L21.0653 15.148L17.2375 14.2373L15.9251 13.9094H15.7428V14.0187L16.8365 15.0873L18.8415 16.8965L21.3509 19.2279L21.4785 19.8047L21.1565 20.2601L20.8162 20.2115L18.6106 18.554L17.76 17.8072L15.8339 16.1862H15.7063V16.3562L16.1499 17.0058L18.4952 20.5272L18.6167 21.6079L18.4466 21.96L17.839 22.1725L17.1706 22.0511L15.7975 20.1265L14.3818 17.959L13.2395 16.0162L13.0997 16.0951L12.4253 23.3504L12.1094 23.7207L11.3803 24L10.7727 23.5386L10.4506 22.7918L10.7727 21.3165L11.1615 19.3919L11.4775 17.8619L11.763 15.9615L11.9332 15.3301L11.921 15.2876L11.7813 15.3058L10.3473 17.273L8.16608 20.2176L6.44051 22.0632L6.02734 22.2272L5.31038 21.8568L5.37722 21.195L5.77823 20.6061L8.16608 17.5705L9.60608 15.6883L10.5357 14.6016L10.5296 14.4437H10.4749L4.13165 18.5601L3.00152 18.7058L2.51544 18.2504L2.5762 17.5037L2.80709 17.2608L4.71494 15.9494L4.70886 15.9555Z"],
+    Codex: ["0 0 24 24", "M8.086.457a6.105 6.105 0 013.046-.415c1.333.153 2.521.72 3.564 1.7a.117.117 0 00.107.029c1.408-.346 2.762-.224 4.061.366l.063.03.154.076c1.357.703 2.33 1.77 2.918 3.198.278.679.418 1.388.421 2.126a5.655 5.655 0 01-.18 1.631.167.167 0 00.04.155 5.982 5.982 0 011.578 2.891c.385 1.901-.01 3.615-1.183 5.14l-.182.22a6.063 6.063 0 01-2.934 1.851.162.162 0 00-.108.102c-.255.736-.511 1.364-.987 1.992-1.199 1.582-2.962 2.462-4.948 2.451-1.583-.008-2.986-.587-4.21-1.736a.145.145 0 00-.14-.032c-.518.167-1.04.191-1.604.185a5.924 5.924 0 01-2.595-.622 6.058 6.058 0 01-2.146-1.781c-.203-.269-.404-.522-.551-.821a7.74 7.74 0 01-.495-1.283 6.11 6.11 0 01-.017-3.064.166.166 0 00.008-.074.115.115 0 00-.037-.064 5.958 5.958 0 01-1.38-2.202 5.196 5.196 0 01-.333-1.589 6.915 6.915 0 01.188-2.132c.45-1.484 1.309-2.648 2.577-3.493.282-.188.55-.334.802-.438.286-.12.573-.22.861-.304a.129.129 0 00.087-.087A6.016 6.016 0 015.635 2.31C6.315 1.464 7.132.846 8.086.457zm-.804 7.85a.848.848 0 00-1.473.842l1.694 2.965-1.688 2.848a.849.849 0 001.46.864l1.94-3.272a.849.849 0 00.007-.854l-1.94-3.393zm5.446 6.24a.849.849 0 000 1.695h4.848a.849.849 0 000-1.696h-4.848z"]
+  };
+  const brand = name => <span className="rs-brand">
+    <svg width="20" height="20" viewBox={logos[name][0]} fill="currentColor" aria-hidden="true" className={"rs-" + name}>
+      <path d={logos[name][1]} fillRule={name === "Codex" ? "evenodd" : "nonzero"} />
+    </svg>{name}
+  </span>;
   const plugin = (name, href) => <a className="rs-app" href={href} target="_blank" rel="noopener noreferrer">
-    {name}<span>Open plugin {icon(paths.link,14)}</span>
+    {brand(name)}<span>Open plugin {icon(paths.link,14)}</span>
   </a>;
   const dark = "color-scheme:dark;--ink:#f2f5fa;--muted:#bac3ce;--line:#303843;--panel:#13181e;--soft:#1d252f;--blue:#7dd6ff;--tint:#153447;";
   return <div className="erd-skills">
@@ -85,19 +174,31 @@ export const ReadMeSkills = () => {
 .erd-skills button,.erd-skills a.rs-app{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;box-shadow:none;border:0;border-radius:10px;color:var(--ink);font:inherit;font-size:14px;font-weight:600;line-height:1.4;margin:0;padding:0;text-decoration:none;cursor:pointer}
 .erd-skills .rs-apps .rs-app{flex-direction:column;gap:3px;min-height:66px;background:var(--panel);border:1px solid var(--line);text-decoration:none}
 .erd-skills .rs-apps .rs-app:hover{border-color:var(--blue)}
-.erd-skills .rs-app span{display:flex;align-items:center;gap:4px;color:var(--blue);font-size:12px;font-weight:500}
+.erd-skills .rs-brand{display:flex;align-items:center;gap:6px}
+.erd-skills .rs-Claude{color:#d97757}
+.erd-skills .rs-Codex{color:var(--blue)}
+.erd-skills .rs-app span:not(.rs-brand){display:flex;align-items:center;gap:4px;color:var(--blue);font-size:12px;font-weight:500}
 .erd-skills :is(button,a,textarea):focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .erd-skills .rs-intro{margin:28px 0 14px}
 .erd-skills .rs-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.erd-skills .rs-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px 19px 13px;display:flex;flex-direction:column;gap:13px;min-width:0}
+.erd-skills .rs-card{container:skillcard / inline-size;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px 19px 13px;display:flex;flex-direction:column;gap:13px;min-width:0}
 .erd-skills .rs-top{display:flex;align-items:center;gap:11px}
 .erd-skills .rs-mark{flex:none;display:grid;place-items:center;width:39px;height:39px;border-radius:12px;color:var(--day);background:color-mix(in srgb,currentColor 12%,transparent)}
 [data-color-mode="dark"] .erd-skills .rs-mark{color:var(--night)}
 @media(prefers-color-scheme:dark){[data-color-mode="system"] .erd-skills .rs-mark{color:var(--night)}}
 .erd-skills .rs-title{font-size:16px;letter-spacing:-.02em;font-weight:650;line-height:1.35;color:var(--ink)}
-.erd-skills .rs-example{font-size:14px;line-height:1.55;color:var(--muted);flex:1}
+.erd-skills .rs-example{min-height:3lh;font-size:14px;line-height:1.55;color:var(--muted);flex:1}
+@container skillcard (max-width:265px){.erd-skills .rs-example{min-height:4lh}}
 .erd-skills .rs-copy{align-self:flex-start;color:var(--blue);font-size:13px;margin-left:-9px;padding:9px}
-.erd-skills .rs-copy:hover{background:var(--tint)}
+.erd-skills .rs-card[data-shared="true"]{border-color:var(--blue);box-shadow:0 0 0 3px var(--tint)}
+.erd-skills .rs-actions{display:flex;align-items:center;gap:4px}
+.erd-skills .rs-actions button{min-height:38px}
+.erd-skills .rs-actions .rs-share,.erd-skills .rs-actions .rs-next{min-width:38px;color:var(--muted);padding:7px;font-size:12px;font-weight:500;line-height:1.4;font-variant-numeric:tabular-nums}
+.erd-skills .rs-actions .rs-next{margin-left:auto;white-space:nowrap}
+.erd-skills .rs-actions button:hover,.erd-skills .rs-actions button:focus-visible{background:var(--tint);color:var(--blue)}
+.erd-skills .rs-actions .rs-share[data-copied="true"]{position:relative;color:var(--blue)}
+.erd-skills .rs-share[data-copied="true"]::after{content:"Link copied";position:absolute;bottom:90%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:5px 9px;border-radius:6px;white-space:nowrap;pointer-events:none}
+.erd-skills .rs-help svg{display:inline-block;vertical-align:-2px}
 .erd-skills .rs-retry{grid-column:1/-1;font-size:13px;color:var(--muted)}
 .erd-skills .rs-retry button{font-size:inherit;color:var(--blue);text-decoration:underline;padding:4px}
 .erd-skills .rs-manual{display:block;color:var(--muted);font-size:13px;grid-column:1/-1}
@@ -105,7 +206,7 @@ export const ReadMeSkills = () => {
 .erd-skills .rs-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @container(max-width:940px){.erd-skills .rs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container(max-width:805px){.erd-skills .rs-connect{grid-template-columns:1fr}}
-@container(max-width:590px){.erd-skills .rs-grid{grid-template-columns:1fr;gap:12px}.erd-skills .rs-card{padding:16px 16px 9px;gap:10px}.erd-skills .rs-copy{min-height:44px}.erd-skills .rs-connect{padding:16px;gap:12px}.erd-skills .rs-intro{margin-top:22px}}
+@container(max-width:590px){.erd-skills .rs-grid{grid-template-columns:1fr;gap:12px}.erd-skills .rs-card{padding:16px 16px 9px;gap:10px}.erd-skills .rs-actions button{min-height:44px}.erd-skills .rs-actions .rs-share{min-width:44px}.erd-skills .rs-connect{padding:16px;gap:12px}.erd-skills .rs-intro{margin-top:22px}}
 @container(max-width:458px){.erd-skills .rs-apps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `}</style>
     <div className="rs-connect" role="group" aria-label="Connect ReadMe">
@@ -116,11 +217,11 @@ export const ReadMeSkills = () => {
       <div className="rs-apps">
         {plugin("ChatGPT","https://chatgpt.com/plugins/plugin_asdk_app_6aa86f7661308191b3aa762342e6197e")}
         {plugin("Cursor","https://cursor.com/marketplace/readme")}
-        <a className="rs-app" href={"https://claude.ai/new?q=" + encodeURIComponent(claudeSetup)} target="_blank" rel="noopener noreferrer" onClick={() => {clear(); setClaudeOpened(true);}}>
-          Open in Claude<span>Setup prompt {icon(paths.link,14)}</span>
+        <a className="rs-app" aria-label="Open in Claude with a setup prompt" title="Open in Claude" href={"https://claude.ai/new?q=" + encodeURIComponent(claudeSetup)} target="_blank" rel="noopener noreferrer" onClick={() => {clear(); setClaudeOpened(true);}}>
+          {brand("Claude")}<span>Open setup {icon(paths.link,14)}</span>
         </a>
         <button type="button" className="rs-app" onClick={() => copy("Codex",codexSetup)}>
-          Codex<span>{copied === "Codex" ? "Copied" : "Copy setup"} {icon(copied === "Codex" ? paths.check : paths.copy,14)}</span>
+          {brand("Codex")}<span>{copied === "Codex" ? "Copied" : "Copy setup"} {icon(copied === "Codex" ? paths.check : paths.copy,14)}</span>
         </button>
       </div>
       {claudeOpened && <div className="rs-retry">Claude opened a blank chat? <button type="button" onClick={() => copy("Claude",claudeSetup)}>{copied === "Claude" ? "Copied" : "Copy the setup prompt"}</button></div>}
@@ -129,18 +230,38 @@ export const ReadMeSkills = () => {
     </div>
     <div className="rs-intro">
       <div className="rs-heading" role="heading" aria-level="2">Try a prompt</div>
-      <div className="rs-help">Paste a prompt into your assistant. It may ask you to sign in or choose a ReadMe project.</div>
+      <div className="rs-help">Paste a prompt into your assistant. Use {icon(paths.next,14)} for another idea or {icon(paths.share,14)} to share a link.</div>
     </div>
-    <div className="rs-grid">
-      {skills.map(item => <div key={item.id} className="rs-card" role="group" aria-label={item.title}>
-        <div className="rs-top">{mark(item)}<div className="rs-title">{item.title}</div></div>
-        <div className="rs-example">“{item.example}”</div>
-        <button type="button" className="rs-copy" aria-label={"Copy prompt for " + item.title} onClick={() => copy(item.id,item.example)}>
-          {icon(copied === item.id ? paths.check : paths.copy)} {copied === item.id ? "Copied" : "Copy prompt"}
-        </button>
-        {fallback(item.id,item.example)}
-      </div>)}
+    <div className="rs-grid" ref={grid}>
+      {skills.map(item => {
+        const position = choices[item.id] || 0;
+        const prompt = item.prompts[position];
+        const linkId = "link-" + prompt.key;
+        const linked = copied === linkId;
+        const count = (position + 1) + " of " + item.prompts.length;
+        const next = () => {
+          clear();
+          setChoices(current => ({ ...current, [item.id]: ((current[item.id] || 0) + 1) % item.prompts.length }));
+        };
+        return <div key={item.id} className="rs-card" data-shared={shared === prompt.key} role="group" aria-label={prompt.title}>
+          <div className="rs-top">{mark(item)}<div className="rs-title">{prompt.title}</div></div>
+          <div className="rs-example" aria-live="polite">“{prompt.text}”</div>
+          <div className="rs-actions">
+            <button type="button" className="rs-copy" aria-label={"Copy prompt for " + prompt.title} onClick={() => copy(prompt.key,prompt.text)}>
+              {icon(copied === prompt.key ? paths.check : paths.copy)} {copied === prompt.key ? "Copied" : "Copy prompt"}
+            </button>
+            <button type="button" className="rs-share" data-copied={linked} title={linked ? "Link copied" : "Copy link to this prompt"} aria-label={"Copy link to " + prompt.title} onClick={() => copy(linkId,promptLink(prompt.key))}>
+              {icon(linked ? paths.check : paths.share,17)}
+            </button>
+            <button type="button" className="rs-next" title="Show another prompt" aria-label={"Show another prompt, currently " + count + " in " + prompt.title} onClick={next}>
+              {position + 1} / {item.prompts.length} {icon(paths.next,16)}
+            </button>
+          </div>
+          {fallback(prompt.key,prompt.text)}
+          {manual === linkId && fallback(linkId,promptLink(prompt.key))}
+        </div>;
+      })}
     </div>
-    <div role="status" className="rs-sr">{copied && copied !== "Codex" ? "Prompt copied" : ""}</div>
+    <div role="status" className="rs-sr">{copied && copied !== "Codex" ? (copied.startsWith("link-") ? "Link copied" : "Prompt copied") : ""}</div>
   </div>;
 };
