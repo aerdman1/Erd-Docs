@@ -1,0 +1,6 @@
+/* Erdman Industries showcase: the only custom CSS on this hub.
+   The Orbit logo is wide and detailed, so the header shows it larger than ReadMe's default. */
+.rm-Header .rm-Logo-img_lg { height: 58px !important; max-height: none !important; }
+@media (max-width: 768px) {
+  .rm-Header .rm-Logo-img_lg { height: 40px !important; }
+}
