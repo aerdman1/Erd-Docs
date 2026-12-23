@@ -1421,7 +1421,7 @@ i.id+" "+t.name+" "+i.description+" "+i.endpoint).toLowerCase().indexOf(e)!==-1)
                 </a>
               </span>:null}
           </p>:null}
-      </div>}function zr(){if(!D)return V("no schema","",null,"No schema is linked to this operation, so there is no autocomplete or validation.");if(Te==="loading"||va)return V("loading schema…","");if(Te==="error"||ut){return V("schema unavailable","gx-chip--dep",null,Oe&&Oe.title||ut||"The schema could not be loaded.")}return null}function La(e,a,n,t){return<div className="gx-ptabs"role="tablist"aria-label={e}>
+      </div>}function zr(){if(!D&&!vn)return V("no schema","",null,"No schema is linked to this operation, so there is no autocomplete or validation.");if(Te==="loading"||va)return V("loading schema…","");if(Te==="error"||ut){return V("schema unavailable","gx-chip--dep",null,Oe&&Oe.title||ut||"The schema could not be loaded.")}return null}function La(e,a,n,t){return<div className="gx-ptabs"role="tablist"aria-label={e}>
         {a.map(([r,o,i])=><button key={r}type="button"role="tab"aria-selected={n===r?"true":"false"}className={"gx-ptab"+(n===r?" is-active":"")}onClick={()=>t(r)}>
             {o}
             {i?<span className="gx-ptab-mark">{i}</span>:null}
