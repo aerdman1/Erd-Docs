@@ -7,41 +7,110 @@ export const MarketplaceGraphQLExplorer = (props) => {
   const BOOKS_SCHEMA = `
   "Look up books in the library."
   type Query {
+    "List the books in the catalogue."
+    books(
+      "How many books to return."
+      limit: Int = 10
+    ): [Book!]!
+
     "Find one book by its catalogue ID."
-    book(id: ID!): Book
+    book(
+      "The book's catalogue ID."
+      id: ID!
+    ): Book
+  }
+
+  "Change what is in the library."
+  type Mutation {
+    "Add a book to the catalogue."
+    addBook(
+      "The book to add."
+      input: AddBookInput!
+    ): Book!
   }
 
   "A book in the library catalogue."
   type Book {
+    "The catalogue ID."
     id: ID!
+    "The book's title."
     title: String!
+    "Who wrote it."
     author: String!
+    "The year it was first published."
+    year: Int
+  }
+
+  "The details needed to add a book."
+  input AddBookInput {
+    "The book's title."
+    title: String!
+    "Who wrote it."
+    author: String!
+    "The year it was first published."
+    year: Int
   }
 `;
 
   const BOOKS_CATALOG = Ee(() => ({
   title: "Library API",
-  description: "Look up a book by ID and compare two example responses.",
+  description: "A small sample API with example responses. Swap in your own schema to get started.",
   apis: [{
     name: "Books",
-    operations: [{
-      id: "find-book",
-      name: "Find a book",
-      field: "book",
-      query: "query FindBook($id: ID!) { book(id: $id) { id title author } }",
-      scenarios: [
-        {
-          name: "Book found",
-          variables: { id: "book-1" },
-          body: { data: { book: { id: "book-1", title: "Little Women", author: "Louisa May Alcott" } } }
-        },
-        {
-          name: "Unknown ID",
-          variables: { id: "missing" },
-          body: { data: { book: null } }
-        }
-      ]
-    }]
+    endpoint: "https://api.example.com/graphql",
+    operations: [
+      {
+        id: "list-books",
+        name: "List books",
+        field: "books",
+        description: "Returns the books in the catalogue.",
+        query: "query ListBooks($limit: Int) {\n  books(limit: $limit) {\n    id\n    title\n    author\n  }\n}",
+        scenarios: [
+          {
+            name: "Two books",
+            variables: { limit: 2 },
+            body: { data: { books: [
+              { id: "book-1", title: "Little Women", author: "Louisa May Alcott" },
+              { id: "book-2", title: "Frankenstein", author: "Mary Shelley" }
+            ] } }
+          }
+        ]
+      },
+      {
+        id: "find-book",
+        name: "Find a book",
+        field: "book",
+        description: "Looks up one book by its catalogue ID.",
+        query: "query FindBook($id: ID!) {\n  book(id: $id) {\n    id\n    title\n    author\n    year\n  }\n}",
+        scenarios: [
+          {
+            name: "Book found",
+            variables: { id: "book-1" },
+            body: { data: { book: { id: "book-1", title: "Little Women", author: "Louisa May Alcott", year: 1868 } } }
+          },
+          {
+            name: "Unknown ID",
+            variables: { id: "missing" },
+            body: { data: { book: null } }
+          }
+        ]
+      },
+      {
+        id: "add-book",
+        name: "Add a book",
+        method: "Mutation",
+        field: "addBook",
+        description: "Adds a book and returns it with its new ID.",
+        query: "mutation AddBook($input: AddBookInput!) {\n  addBook(input: $input) {\n    id\n    title\n    author\n    year\n  }\n}",
+        scenarios: [
+          {
+            name: "Book added",
+            variables: { input: { title: "Dracula", author: "Bram Stoker", year: 1897 } },
+            body: { data: { addBook: { id: "book-3", title: "Dracula", author: "Bram Stoker", year: 1897 } } }
+          }
+        ]
+      }
+    ]
   }]
   }), []);
 
